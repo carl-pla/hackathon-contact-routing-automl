@@ -17,7 +17,7 @@ def _sig(cfg):
     return {"train": str(p), "size": st.st_size, "mtime": int(st.st_mtime)}
 
 def ckey(cfg, n, kind, dropped, fold_sig=""):
-    d = {**_sig(cfg), "folds_sig": fold_sig, **{k: cfg.get(k) for k in ("seed", "cv", "folds", "subsample")}, "model": n, "params": (cfg.get("params") or {}).get(n), "group_aggs": cfg.get("group_aggs", True),
+    d = {**_sig(cfg), "folds_sig": fold_sig, **{k: cfg.get(k) for k in ("seed", "cv", "folds", "subsample")}, "model": n, "params": (cfg.get("params") or {}).get(n), "defaults": models.DEFAULTS.get(n), "group_aggs": cfg.get("group_aggs", True),
          "kind": kind, "dropped": sorted(dropped)}
     if cfg.get("cv_group_cols"): d["cv_group_cols"] = cfg["cv_group_cols"]
     CACHE.mkdir(parents=True, exist_ok=True)
