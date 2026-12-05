@@ -89,6 +89,11 @@ def _scheme(s):
     return cv
 
 
+SCHEME_INFO = {   # Einordnung für das Frontend: nur "realistisch" ist als realer Score zu zeigen
+    "matched(w=0.6)": ("realistisch", 0), "group+sku": ("streng", 1), "matched(auto)": ("vorläufig", 2),
+    "stratified": ("zu optimistisch", 3), "group": ("zu pessimistisch", 4)}
+
+
 def _dataset(s):
     t = s.get("config", {}).get("train")
     return Path(t).stem if t else "train"   # ältere Ansätze: Case-3-train.csv
@@ -97,6 +102,12 @@ def _dataset(s):
 def _is_dtree(s):
     c = s.get("config", {})
     return s["approach"] == "baseline_dtree20" or c.get("model") == "dtree20" or c.get("models") == ["dtree"]
+
+
+@app.get("/api/headline")
+def headline():
+    """Der eine Score fürs Dashboard: bester Lauf unter realistischer Validierung."""
+    return summary()["headline"]
 
 
 @app.get("/api/summary")
@@ -125,8 +136,18 @@ def summary():
         r["beats_dtree_baseline"] = None if b is None else r["macro_f1"] > b
         r["delta_vs_dtree"] = None if b is None else round(r["macro_f1"] - b, 6)
         r["macro_f1_per_second"] = round(r["macro_f1"] / max(r["runtime_s"], 1e-9), 5)
+        r["scheme_label"], r["scheme_rank"] = SCHEME_INFO.get(r["cv_scheme"], ("unbekannt", 9))
+        r["is_realistic"] = r["scheme_label"] == "realistisch"
+    # realistische Läufe zuerst, innerhalb eines Schemas nach Macro-F1
+    out.sort(key=lambda r: (r["dataset"] != "train", r["scheme_rank"], -r["macro_f1"]))
+    real = [r for r in out if r["is_realistic"] and r["dataset"] == "train" and not str(r["model"]).startswith(("dtree", "dummy"))]
+    head = max(real, key=lambda r: r["macro_f1"]) if real else None
+    headline = None if not head else {
+        "macro_f1": head["macro_f1"], "balanced_accuracy": head["balanced_accuracy"], "model": head["model"], "run_id": head["run_id"],
+        "cv_scheme": head["cv_scheme"], "baseline_dtree_macro_f1": head["baseline_dtree_macro_f1"], "delta_vs_dtree": head["delta_vs_dtree"],
+        "note": "Realistischer Score (Validierung bildet den echten Test nach). Zufalls-CV-Werte (~0.97) sind zu optimistisch. Echter Testscore nur bei der Jury."}
     bl = [{"dataset": d, "cv_scheme": sc, "dtree_macro_f1": v} for (d, sc), v in sorted(bases.items())]
-    return {"baselines": bl, "baseline_dtree_macro_f1": bases.get(("train", "group")), "rows": out}
+    return {"headline": headline, "baselines": bl, "baseline_dtree_macro_f1": bases.get(("train", "group")), "rows": out}
 
 
 @app.get("/api/runs/{approach}/{run_id}")
