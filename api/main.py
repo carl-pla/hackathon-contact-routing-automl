@@ -66,6 +66,29 @@ def leaderboard():
     return sorted(best.values(), key=lambda r: r["score"]["macro_f1"], reverse=True)
 
 
+@app.get("/api/summary")
+def summary():
+    """Flache, stabile Tabelle fürs Frontend: je Approach+Modell der beste CV-Block (nach Macro-F1)."""
+    base = 0.0
+    rows = {}
+    for s in sorted(_summaries(), key=lambda s: s["run_id"]):
+        blocks = {k: v for k, v in s["metrics"].items() if k.startswith("cv") and isinstance(v, dict) and "macro_f1" in v}
+        if not blocks: continue
+        name, m = max(blocks.items(), key=lambda kv: kv[1]["macro_f1"])
+        if s["approach"] == "baseline_dtree20": base = m["macro_f1"]
+        rows[(s["approach"], s["config"].get("model"))] = {
+            "approach": s["approach"], "model": s["config"].get("model"), "run_id": s["run_id"], "metric_block": name,
+            "macro_f1": m["macro_f1"], "balanced_accuracy": m["balanced_accuracy"], "weighted_f1": m["weighted_f1"],
+            "accuracy": m["accuracy"], "runtime_s": s["total_runtime_s"],
+            "tokens": s["llm"]["input_tokens"] + s["llm"]["output_tokens"], "cost_usd": s["llm"]["cost_usd"],
+            "has_predictions": (RUNS / s["approach"] / s["run_id"] / "predictions.csv").exists()}
+    out = sorted(rows.values(), key=lambda r: r["macro_f1"], reverse=True)
+    for r in out:
+        r["beats_dtree_baseline"] = r["macro_f1"] > base
+        r["macro_f1_per_second"] = round(r["macro_f1"] / max(r["runtime_s"], 1e-9), 5)
+    return {"baseline_dtree_macro_f1": base, "rows": out}
+
+
 @app.get("/api/runs/{approach}/{run_id}")
 def run_detail(approach: str, run_id: str):
     d = _find(approach, run_id)
@@ -73,7 +96,8 @@ def run_detail(approach: str, run_id: str):
     for line in (d / "events.jsonl").read_text().splitlines():
         e = json.loads(line)
         if e.get("type") == "metrics" and e.get("per_class"): per[e["name"]] = e["per_class"]
-    return {**s, "per_class": per}
+    per_list = {n: [{"contact": c, **v} for c, v in d.items()] for n, d in per.items()}
+    return {**s, "per_class": per, "per_class_list": per_list}
 
 
 @app.get("/api/runs/{approach}/{run_id}/events")

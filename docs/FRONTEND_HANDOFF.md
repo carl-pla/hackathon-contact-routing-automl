@@ -22,8 +22,9 @@ Wenn das Backend mit `API_KEY` gestartet wurde, senden alle Aufrufe außer `/hea
 |---|---|---|
 | GET | `/health` | Lebenszeichen |
 | GET | `/api/runs` | Alle Läufe (Approach, run_id, Metriken, Laufzeit, Tokens, Kosten), neueste zuerst |
+| GET | `/api/summary` | **Empfohlen fürs Dashboard:** flache Tabelle mit stabilen Feldern (`macro_f1`, `balanced_accuracy`, `weighted_f1`, `accuracy`, `runtime_s`, `tokens`, `cost_usd`, `macro_f1_per_second`, `beats_dtree_baseline`, `has_predictions`) plus `baseline_dtree_macro_f1` |
 | GET | `/api/leaderboard` | Bester/neuester Lauf je Approach+Modell, sortiert nach Macro-F1 |
-| GET | `/api/runs/{approach}/{run_id}` | Detail inkl. `per_class` (Precision/Recall/F1/Support je Contact) und Pipeline-Steps |
+| GET | `/api/runs/{approach}/{run_id}` | Detail inkl. `per_class` (Objekt) und `per_class_list` (Array `[{contact,precision,recall,f1,support}]`, direkt für Charts) und Pipeline-Steps |
 | GET | `/api/runs/{approach}/{run_id}/events` | Roh-Events für Timeline/Step-Dauer/LLM-Calls |
 | GET | `/api/runs/{approach}/{run_id}/predictions` | Download `predictions.csv` (`row_id,contact`) |
 | POST | `/api/pipeline/run?approach=B_catnative` | Startet einen Lauf im Hintergrund, liefert `{id,status}` |
@@ -46,3 +47,6 @@ Erlaubte `approach`-Werte für POST: `baselines`, `A_deterministic`, `B_catnativ
 - Ein Lauf dauert je nach Ansatz 1 bis über 10 Minuten (CPU).
 - Es gibt noch **keinen** `/predict`-Endpunkt für Einzelzeilen, weil das trainierte Modell nicht gespeichert wird. Das wäre der nächste Schritt.
 - Tokens/Kosten sind aktuell 0, weil der Kern ohne LLM läuft.
+
+## CORS
+Geprüft: `Access-Control-Allow-Origin: *` auf allen Antworten inkl. 401/404, Preflight (`OPTIONS`) ohne Schlüssel erlaubt, Header `X-API-Key` und `Content-Type` freigegeben, Methoden GET/POST. Aus `https`-Seiten sind Aufrufe an `http://localhost` erlaubt, an `http://<LAN-IP>` blockiert der Browser (Mixed Content).
