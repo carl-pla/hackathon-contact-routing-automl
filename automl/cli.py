@@ -14,7 +14,9 @@ def cmd_doctor(a):
     ok = True
     for mod in ("pandas", "sklearn", "lightgbm", "xgboost", "catboost", "optuna", "mlflow", "psutil"):
         try: __import__(mod); print(f"  ok   {mod}")
-        except Exception as e: ok = False; print(f"  FEHLT {mod}: {str(e).splitlines()[0][:90]}" + ("  -> macOS: brew install libomp" if mod in ("lightgbm", "xgboost") else ""))
+        except Exception as e:
+            if mod == "catboost": print("  opt.  catboost (optional, nur mit --models catboost)"); continue
+            ok = False; print(f"  FEHLT {mod}: {str(e).splitlines()[0][:90]}" + ("  -> macOS: brew install libomp" if mod in ("lightgbm", "xgboost") else ""))
     import shutil; print(f"  {'ok  ' if shutil.which('claude') else 'opt. '} claude CLI (nur für LLM-Agenten)"); free = shutil.disk_usage(".").free / 2**30
     print(f"  freier Speicher: {free:.1f} GB" + ("  (WENIG)" if free < 2 else "")); return 0 if ok else 1
 
@@ -78,8 +80,8 @@ def cmd_export_ui(a):
         runs.append({**{k: v for k, v in r.items() if k != "_dir"}, "steps": s["steps"], "per_class": per, "warnings_list": s.get("warnings", []),
                      "feedback": [e for e in ev if e["type"] in ("feedback", "feedback_applied")], "selection": next((e for e in ev if e["type"] == "selection"), None),
                      "model_scores": {k: v["macro_f1"] for k, v in s["metrics"].items() if k.startswith("cv_")}})
-    skills = [{"name": n, "command": c, "description": d} for n, c, d in [("setup", "automl doctor && automl init", "Umgebung prüfen, Konfiguration erzeugen"), ("run", "automl run", "Pipeline ausführen"),
-              ("status", "automl status", "Live-Stand eines Laufs"), ("feedback", "automl feedback", "Rückmeldung an laufende Pipeline"), ("compare", "automl compare", "KPI-Vergleich"), ("tune", "automl tune", "Optuna-Tuning mit Budget")]]
+    skills = [{"name": n, "command": c, "description": d} for n, c, d in [("einrichten", "automl doctor && automl init", "Umgebung prüfen, Konfiguration erzeugen"), ("trainieren", "automl run", "Pipeline ausführen"),
+              ("fortschritt", "automl status", "Live-Stand eines Laufs"), ("korrigieren", "automl feedback", "Rückmeldung an laufende Pipeline"), ("vergleichen", "automl compare", "KPI-Vergleich"), ("verbessern", "automl tune", "Optuna-Tuning mit Budget")]]
     (out / "runs.json").write_text(json.dumps({"generated": time.time(), "runs": runs, "skills": skills}, indent=2, default=str)); print(f"{len(runs)} Läufe -> {out/'runs.json'}"); return 0
 
 def cmd_demo(a):
