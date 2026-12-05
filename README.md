@@ -171,6 +171,7 @@ ui/                 Lovable-Prompt, Datenvertrag, Beispieldaten
 
 - **Cache-Fehler (behoben):** Der OOF-Cache kannte `matched_w` nicht, zwei Läufe mit w = 0,60 haben Ergebnisse von w = 0,45 wiederverwendet. Der Cache-Schlüssel enthält jetzt einen Hash der Fold-Zuordnung, die beiden Läufe wurden entfernt und die Baseline frisch berechnet (0.887 statt fälschlich 0.901).
 - **Baseline-Vergleich:** `/api/summary` vergleicht jeden Lauf nur mit der DecisionTree-Baseline desselben Datensatzes und desselben Validierungsschemas (`baselines`, `baseline_dtree_macro_f1`, `delta_vs_dtree` je Zeile). Fehlt die Baseline für ein Schema, ist `beats_dtree_baseline` `null`.
+- **Fold-Varianz:** Mit einer zweiten, unabhängigen matched-Aufteilung (Fold-Seed 7 statt 42) erreicht XGBoost 0.923 statt 0.939, der Blend aus XGBoost und LightGBM 0.927 statt 0.937. Seed-Bagging bringt bei XGBoost nichts, ohne Subsampling ist das Modell deterministisch.
 - **Kalibrierung:** `matched` kalibriert w auf den fünf Schlüsseln mit der größten Abweichung. Diese Schlüssel sind oft fast identisch. Für Case 3 wurde w = 0,60 deshalb manuell gegen unabhängige Schlüssel geprüft und in `configs/case3_final.json` als `matched_w` gesetzt.
 - **LLM-Zugang:** ohne API-Key über `claude -p` mit minimalem Kontext (~600 statt ~82.000 Tokens Overhead pro Aufruf).
 - Die Rollen-Agenten (`experiments/agent_roles.py`) sind geschrieben, aber noch nicht als Lauf gemessen.
