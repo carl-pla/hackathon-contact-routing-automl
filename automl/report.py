@@ -11,7 +11,7 @@ def load_runs(root=None):
         if not c: continue
         cfg = s.get("config", {}); ev = f.parent / "events.jsonl"
         rows.append({"run": f"{f.parent.parent.name}/{f.parent.name}", "dataset": Path(cfg.get("train", "?")).parent.name or Path(cfg.get("train", "?")).stem,
-                     "cv": cfg.get("cv", "-") + ("+sku" if cfg.get("cv_group_cols") else ""), "models": "+".join(s.get("models", [])) or cfg.get("model", ""),
+                     "cv": (s.get("cv_effective") or cfg.get("cv", "-")) + ("+sku" if cfg.get("cv_group_cols") else ""),   # tatsächlich benutzte Validierung (matched fällt ggf. auf stratified zurück) "models": "+".join(s.get("models", [])) or cfg.get("model", ""),
                      "selected": s.get("selected", "-"), "macro_f1": c["macro_f1"], "balanced_acc": c["balanced_accuracy"], "weighted_f1": c["weighted_f1"], "accuracy": c["accuracy"],
                      "runtime_s": s["total_runtime_s"], "llm_tokens": s["llm"]["input_tokens"] + s["llm"]["output_tokens"], "llm_cost_usd": s["llm"]["cost_usd"],
                      "human_interventions": s["human_interventions"], "warnings": len(s.get("warnings", [])), "_dir": str(f.parent)})
