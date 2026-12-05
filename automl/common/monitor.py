@@ -1,6 +1,6 @@
 """Einheitliches, transparentes Monitoring: events.jsonl (append-only) + summary.json + optional MLflow."""
 from __future__ import annotations
-import hashlib, json, os, time, uuid
+import hashlib, json, os, re, time, uuid
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -83,7 +83,10 @@ class Monitor:
         self.metrics[name] = m
         self._emit({"type": "metrics", "name": name, **m, "per_class": per_class})
         if self.mlflow:
-            self.mlflow.log_metrics({f"{name}_{k}": float(v) for k, v in m.items() if isinstance(v, (int, float))})
+            try:   # MLflow erlaubt nur bestimmte Zeichen; Monitoring darf die Pipeline nie abbrechen
+                safe = re.sub(r"[^A-Za-z0-9_\-. :/]", "_", name)
+                self.mlflow.log_metrics({f"{safe}_{k}": float(v) for k, v in m.items() if isinstance(v, (int, float))})
+            except Exception as e: self._emit({"type": "warn", "msg": f"mlflow log_metrics: {e}"})
 
     def warn(self, code: str, msg: str, **kw):
         """Plausibilitäts-Warnung (sichtbar in `automl status`, Skill-Hinweis an den Nutzer)."""
