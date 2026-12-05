@@ -1,0 +1,8 @@
+pandas
+numpy
+scikit-learn
+catboost
+psutil
+mlflow
+fastapi
+uvicorn
