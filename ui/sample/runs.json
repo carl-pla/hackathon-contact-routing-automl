@@ -4587,7 +4587,7 @@
     {
       "step": 1,
       "name": "1-setup",
-      "say": "Richte system1dev f\u00fcr meine CSV ein",
+      "say": "Richte agentic-automl f\u00fcr meine CSV ein",
       "command": "automl doctor && automl init --train <datei.csv>",
       "description": "Installieren, Rechner pr\u00fcfen, Zielspalte/Test-Datei/ID erkennen"
     },

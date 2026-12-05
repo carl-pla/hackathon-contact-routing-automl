@@ -112,7 +112,7 @@ def cmd_export_ui(a):
                      "feedback": [e for e in ev if e["type"] in ("feedback", "feedback_applied")], "selection": next((e for e in ev if e["type"] == "selection"), None),
                      "model_scores": {k: v["macro_f1"] for k, v in s["metrics"].items() if k.startswith("cv_")}})
     skills = [{"step": i, "name": n, "say": say, "command": c, "description": d} for i, n, say, c, d in [
-        (1, "1-setup", "Richte system1dev für meine CSV ein", "automl doctor && automl init --train <datei.csv>", "Installieren, Rechner prüfen, Zielspalte/Test-Datei/ID erkennen"),
+        (1, "1-setup", "Richte agentic-automl für meine CSV ein", "automl doctor && automl init --train <datei.csv>", "Installieren, Rechner prüfen, Zielspalte/Test-Datei/ID erkennen"),
         (2, "2-train", "Starte das Training", "automl run  |  automl status  |  automl feedback --drop-feature X / --skip-model xgb / --stop", "Training im Hintergrund, Live-Stand und Feedback"),
         (3, "3-evaluate", "Zeig die Ergebnisse", "automl compare  |  automl tune xgb  |  automl demo  |  automl export-ui", "KPIs, Baseline-Vergleich, Vorhersagen, optional Tuning")]]
     (out / "runs.json").write_text(json.dumps({"generated": time.time(), "runs": runs, "skills": skills}, indent=2, default=str)); print(f"{len(runs)} Läufe -> {out/'runs.json'}"); return 0

@@ -1,4 +1,4 @@
-# system1dev
+# agentic-automl
 
 **1 Plugin, 2 Wege, 3 Skills.** AutoML für Tabellen: CSV rein, trainiertes Modell und Vorhersagen raus. Ohne Programmieren, auf dem eigenen Laptop, ohne LLM-Kosten im Kern.
 
@@ -12,7 +12,7 @@ Entstanden für den Capgemini-Hackathon Case 3 (*Retail Replenishment Contact Ro
 
 | Schritt | Skill | Du sagst | Was passiert | Dauer |
 |---|---|---|---|---|
-| **1** | `1-setup` | „Richte system1dev für meine CSV ein“ | Installiert das Werkzeug, prüft den Rechner, erkennt Zielspalte, Test-Datei und ID selbst | 1–3 min (einmalig) |
+| **1** | `1-setup` | „Richte agentic-automl für meine CSV ein“ | Installiert das Werkzeug, prüft den Rechner, erkennt Zielspalte, Test-Datei und ID selbst | 1–3 min (einmalig) |
 | **2** | `2-train` | „Starte das Training“ | Trainiert im Hintergrund. Währenddessen: „Wie weit ist es?“, „Lass Spalte X weg“, „Stopp“ | ~1–5 min |
 | **3** | `3-evaluate` | „Zeig die Ergebnisse“ | KPIs als Tabelle, Vergleich mit der Baseline, Pfad zur Vorhersage-Datei | Sekunden |
 
@@ -25,11 +25,11 @@ Nach jedem Schritt sagt dir das Plugin genau, was du als Nächstes eingibst.
 1. Plugin installieren, in Claude Code eingeben:
    ```text
    /plugin marketplace add carl-pla/hackathon-contact-routing-automl
-   /plugin install system1dev@system1dev
+   /plugin install agentic-automl@agentic-automl
    ```
-   Ab Claude Code 2.1.275 geht es in einem Schritt: `/plugin install system1dev --marketplace carl-pla/hackathon-contact-routing-automl`
+   Ab Claude Code 2.1.275 geht es in einem Schritt: `/plugin install agentic-automl --marketplace carl-pla/hackathon-contact-routing-automl`
 2. Claude Code neu starten.
-3. In den Ordner mit deiner CSV wechseln und sagen: **„Richte system1dev für meine CSV ein“**. Ab da führt dich das Plugin durch Schritt 1, 2 und 3.
+3. In den Ordner mit deiner CSV wechseln und sagen: **„Richte agentic-automl für meine CSV ein“**. Ab da führt dich das Plugin durch Schritt 1, 2 und 3.
 
 ### Weg B: direkt im Terminal (ohne Claude)
 
@@ -39,7 +39,7 @@ automl init --train train.csv    # Schritt 1: erkennt Zielspalte, Test-Datei, ID
 automl run                       # Schritt 2: trainieren (automl status / automl feedback währenddessen)
 automl compare                   # Schritt 3: KPIs ansehen
 ```
-Statt `automl` geht auch `system1dev`. Kein `uv`? macOS: `brew install uv`. Auf macOS braucht LightGBM/XGBoost außerdem `brew install libomp` (`automl doctor` sagt dir, ob es fehlt).
+Statt `automl` geht auch `agentic-automl`. Kein `uv`? macOS: `brew install uv`. Auf macOS braucht LightGBM/XGBoost außerdem `brew install libomp` (`automl doctor` sagt dir, ob es fehlt).
 
 ## KPIs
 
@@ -182,7 +182,7 @@ uvicorn api.main:app --host 0.0.0.0 --port 8000
 api/                FastAPI für das Frontend (liest runs/, startet Läufe)
 docs/               Frontend-Handoff
 automl/
-  cli.py            Befehle (doctor, init, run, status, feedback, compare, tune, export-ui, demo); auch als `system1dev` aufrufbar
+  cli.py            Befehle (doctor, init, run, status, feedback, compare, tune, export-ui, demo); auch als `agentic-automl` aufrufbar
   pipeline.py       deterministische Pipeline
   tune.py           Optuna mit getrennten Tuning- und Bewertungs-Folds
   report.py         KPI-Sammlung

@@ -1,5 +1,5 @@
 {
-  "name": "system1dev",
+  "name": "agentic-automl",
   "version": "0.2.0",
   "description": "1 Plugin, 2 Wege, 3 Skills: AutoML für tabulare Klassifikation. Schritt 1 einrichten, Schritt 2 trainieren, Schritt 3 auswerten. Deterministischer Kern ohne LLM-Kosten.",
   "author": {"name": "carl-pla"},

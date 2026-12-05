@@ -1,6 +1,6 @@
 ---
 name: 2-train
-description: Schritt 2 von 3 des Plugins system1dev. Startet das Training im Hintergrund, zeigt auf Nachfrage den Stand und nimmt währenddessen Feedback an (Spalte weglassen, Modell überspringen, stoppen). Verwenden bei "starte das training", "trainiere", "run", "wie weit ist es", "status", "stopp", "lass Spalte X weg", "das ist eine ID".
+description: Schritt 2 von 3 des Plugins agentic-automl. Startet das Training im Hintergrund, zeigt auf Nachfrage den Stand und nimmt währenddessen Feedback an (Spalte weglassen, Modell überspringen, stoppen). Verwenden bei "starte das training", "trainiere", "run", "wie weit ist es", "status", "stopp", "lass Spalte X weg", "das ist eine ID".
 ---
 
 # Schritt 2: Trainieren
