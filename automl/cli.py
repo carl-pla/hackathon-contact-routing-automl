@@ -10,12 +10,21 @@ def _current():
     if p.exists() and Path(p.read_text()).exists(): return Path(p.read_text())
     dirs = sorted(r.glob("*/*/events.jsonl")); return dirs[-1].parent if dirs else None
 
+def _state(d):
+    """'fertig' (summary.json da), 'LÄUFT' (Prozess lebt) oder 'abgebrochen' (Prozess weg, keine summary.json)."""
+    if (d / "summary.json").exists(): return "fertig"
+    pf = d / "pid"
+    if not pf.exists(): return "LÄUFT"   # Läufe älterer Versionen ohne pid-Datei: wie bisher
+    try: os.kill(int(pf.read_text()), 0); return "LÄUFT"
+    except PermissionError: return "LÄUFT"
+    except (ProcessLookupError, ValueError): return "abgebrochen"
+
 def cmd_doctor(a):
     ok = True
     for mod in ("pandas", "sklearn", "lightgbm", "xgboost", "catboost", "optuna", "mlflow", "psutil"):
         try: __import__(mod); print(f"  ok   {mod}")
         except Exception as e:
-            if mod == "catboost": print("  opt.  catboost (optional, nur mit --models catboost)"); continue
+            if mod == "catboost": print("  opt.  catboost (optional, nur mit --models cat)"); continue
             ok = False; print(f"  FEHLT {mod}: {str(e).splitlines()[0][:90]}" + ("  -> macOS: brew install libomp" if mod in ("lightgbm", "xgboost") else ""))
     import shutil; print(f"  {'ok  ' if shutil.which('claude') else 'opt. '} claude CLI (nur für LLM-Agenten)"); free = shutil.disk_usage(".").free / 2**30
     print(f"  freier Speicher: {free:.1f} GB" + ("  (WENIG)" if free < 2 else "")); return 0 if ok else 1
@@ -41,7 +50,7 @@ def cmd_init(a):
         if len(hit) == 1: target = hit[0]; notes.append(f"Zielspalte erkannt (Name): {target}")
     if not target:
         print("FRAGE: Welche Spalte soll vorhergesagt werden? Spalten:", ", ".join(map(str, df.columns)))
-        print("Dann: automl init --train", train, "--target <spalte>"); return 2
+        print("Dann: automl init --train", train, "--target <spalte>"); return 3   # 3 = Rückfrage (2 ist bei argparse ein Aufruffehler)
     if target not in df.columns: sys.exit(f"Zielspalte '{target}' nicht in der Datei. Spalten: {', '.join(map(str, df.columns))}")
     idc = a.id or next((c for c in df.columns if c != target and df[c].is_unique and "id" in str(c).lower()), None) \
         or next((c for c in df.columns if c != target and df[c].is_unique and not pd.api.types.is_float_dtype(df[c])), None)
@@ -65,6 +74,8 @@ def cmd_run(a):
     if a.models: cfg["models"] = a.models.split(",")
     if a.cv: cfg["cv"] = a.cv
     s = pipeline.run(cfg); m = s["metrics"].get("cv", {})
+    if not m: print(f"\nRun {s['run_id']} ohne Ergebnis beendet (gestoppt oder alle Modelle übersprungen). Neu starten mit: automl run"); return 1
+    if s.get("dropped_features"): print(f"Weggelassene Spalten: {', '.join(s['dropped_features'])} (alle Modelle ohne sie bewertet)")
     print(f"\nRun {s['run_id']}  gewählt: {s.get('selected')}  Macro-F1 {m.get('macro_f1')}  BalAcc {m.get('balanced_accuracy')}  Weighted-F1 {m.get('weighted_f1')}  Accuracy {m.get('accuracy')}  Zeit {s['total_runtime_s']}s  LLM-Tokens {s['llm']['input_tokens']+s['llm']['output_tokens']}  Warnungen {len(s['warnings'])}")
     print("Ergebnis:", s.get("predictions"))
     print("Weiter mit Schritt 3: automl compare"); return 0
@@ -72,19 +83,26 @@ def cmd_run(a):
 def cmd_status(a):
     d = _current()
     if not d: sys.exit("Noch kein Lauf vorhanden.")
-    ev = [json.loads(l) for l in open(d / "events.jsonl")]; done = (d / "summary.json").exists()
-    print(f"Lauf {d.parent.name}/{d.name}  [{'fertig' if done else 'LÄUFT'}]")
+    ev = [json.loads(l) for l in open(d / "events.jsonl")]; st = _state(d)
+    print(f"Lauf {d.parent.name}/{d.name}  [{st}]")
+    if st == "abgebrochen": print("  (Der Prozess läuft nicht mehr, der Lauf wurde nicht beendet. Neu starten mit: automl run)")
     for e in ev:
         if e["type"] == "step": print(f"  {e['name']:18s}{e['duration_s']:8.1f}s  {e.get('status')}")
         elif e["type"] == "metrics" and e["name"].startswith("cv"): print(f"    {e['name']:14s} macro-F1 {e['macro_f1']:.4f}  bal-acc {e['balanced_accuracy']:.4f}")
         elif e["type"] == "warning": print(f"  ! WARNUNG {e['code']}: {e['msg']}")
-        elif e["type"] in ("feedback", "feedback_applied"): print(f"  > Feedback: { {k:v for k,v in e.items() if k not in ('ts','t_rel','type')} }")
+        elif e["type"] == "feedback_applied": print(f"  > Feedback umgesetzt: { {k:v for k,v in e.items() if k not in ('ts','t_rel','type')} }")
+        elif e["type"] == "validation_fallback": print(f"  i Validierung: {e['from']} -> {e['to']} ({e['reason']})")
         elif e["type"] == "selection": print(f"  = Auswahl: {e['selected']}  {e['scores']}")
+    fbf = d / "feedback.jsonl"; pending = (sum(1 for l in open(fbf) if l.strip()) if fbf.exists() else 0) - sum(e["type"] == "feedback" for e in ev)
+    if pending > 0 and st == "LÄUFT": print(f"  > {pending} Feedback wartet (wird vor dem nächsten Modell umgesetzt)")
     calls = [e for e in ev if e["type"] == "llm_call"]; print(f"  LLM: {len(calls)} Aufrufe, {sum(e['in']+e['out'] for e in calls)} Tokens"); return 0
 
 def cmd_feedback(a):
     d = _current()
-    if not d: sys.exit("Kein aktiver Lauf.")
+    if not d: sys.exit("Kein aktiver Lauf. (Direkt nach dem Start ein paar Sekunden warten, bis der Lauf angelegt ist.)")
+    st = _state(d)
+    if st != "LÄUFT": sys.exit(f"Kein aktiver Lauf: der letzte Lauf {d.name} ist {st}. Feedback wirkt nur während eines Laufs; "
+                               "für den nächsten Lauf die Konfiguration anpassen (z. B. Spalte in id_cols eintragen).")
     fb = {"ts": time.time()}
     if a.stop: fb["action"] = "stop"
     elif a.drop_feature: fb |= {"action": "drop_feature", "name": a.drop_feature}

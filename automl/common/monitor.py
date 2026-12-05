@@ -37,6 +37,7 @@ class Monitor:
                 self._emit({"type": "warn", "msg": f"mlflow aus: {e}"})
         self.warnings: list[dict] = []; self._fb_seen = 0
         (RUNS / "CURRENT").write_text(str(self.dir))   # Zeiger für `automl status/feedback` während des Laufs
+        (self.dir / "pid").write_text(str(os.getpid()))   # erkennt abgebrochene Läufe (Prozess tot, aber keine summary.json)
         self._emit({"type": "run_start", "approach": approach, "config": self.config,
                     "config_hash": hashlib.sha1(json.dumps(self.config, sort_keys=True, default=str).encode()).hexdigest()[:10]})
 

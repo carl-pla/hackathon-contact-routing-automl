@@ -77,3 +77,49 @@ def test_stop_feedback_ends_run(tmp_path, monkeypatch):
     (mon.dir / "feedback.jsonl").write_text(json.dumps({"action": "stop"}) + "\n")
     s = pipeline.run({"train": _toy(tmp_path), "target": "label", "models": ["hgb"], "mine_rules": False}, mon)
     assert s["models"] == [] and any(w["code"] == "stopped_by_user" for w in s["warnings"])
+
+def test_drop_feature_mid_run_reevaluates_earlier_models(tmp_path, monkeypatch):
+    """Drop kommt erst nach dem ersten Modell: alle Modelle müssen am Ende ohne die Spalte bewertet sein."""
+    monkeypatch.setattr("automl.common.monitor.RUNS", tmp_path / "runs"); monkeypatch.setattr(pipeline, "CACHE", tmp_path / "cache")
+    mon = Monitor("t", {}, mlflow_on=False); polls = {"n": 0}; orig = mon.poll_feedback
+    def poll():
+        polls["n"] += 1
+        if polls["n"] == 2: (mon.dir / "feedback.jsonl").write_text(json.dumps({"action": "drop_feature", "name": "a"}) + "\n")
+        return orig()
+    mon.poll_feedback = poll
+    s = pipeline.run({"train": _toy(tmp_path), "target": "label", "id_cols": ["id"], "models": ["et", "hgb"], "mine_rules": False}, mon)
+    steps = [st["name"] for st in s["steps"]]
+    assert s["dropped_features"] == ["a"] and "cv_et_ohne_a" in steps
+    assert all(v < 0.97 for v in s["candidate_scores"].values())   # kein Kandidat mehr mit Feature "a" bewertet
+
+def test_matched_fallback_reports_effective_cv(tmp_path, monkeypatch):
+    from automl import report
+    monkeypatch.setattr("automl.common.monitor.RUNS", tmp_path / "runs"); monkeypatch.setattr(pipeline, "CACHE", tmp_path / "cache")
+    p = _toy(tmp_path); df = pd.read_csv(p); te = tmp_path / "toy_test.csv"; df.sample(150, random_state=3).drop(columns="label").to_csv(te, index=False)
+    cfg = {"train": p, "test": str(te), "target": "label", "id_cols": ["id"], "models": ["hgb"], "mine_rules": False, "cv": "matched"}
+    s = pipeline.run(cfg, Monitor("pipeline", cfg, mlflow_on=False))
+    assert s["cv_effective"] == "stratified" and report.table(tmp_path / "runs")["cv"].tolist() == ["stratified"]
+
+def test_cli_detects_aborted_and_finished_runs(tmp_path, monkeypatch, capsys):
+    from automl import cli
+    monkeypatch.setattr("automl.common.monitor.RUNS", tmp_path / "runs")
+    mon = Monitor("t", {}, mlflow_on=False); (mon.dir / "pid").write_text("999999")   # Prozess existiert nicht
+    assert cli._state(mon.dir) == "abgebrochen"
+    with pytest.raises(SystemExit): cli.main(["feedback", "--stop"])
+    mon.finish(); assert cli._state(mon.dir) == "fertig"
+    with pytest.raises(SystemExit): cli.main(["feedback", "--drop-feature", "x"])
+    assert not (mon.dir / "feedback.jsonl").exists()
+
+def test_init_question_uses_exit_code_3(tmp_path, monkeypatch):
+    from automl import cli
+    p = tmp_path / "daten.csv"; pd.DataFrame({"x": [1, 2, 3], "abteilung": list("abc")}).to_csv(p, index=False); monkeypatch.chdir(tmp_path)
+    assert cli.main(["init", "--train", str(p)]) == 3
+
+def test_new_test_file_is_not_served_from_cache(tmp_path, monkeypatch):
+    monkeypatch.setattr("automl.common.monitor.RUNS", tmp_path / "runs"); monkeypatch.setattr(pipeline, "CACHE", tmp_path / "cache")
+    p = _toy(tmp_path); df = pd.read_csv(p); t1, t2 = tmp_path / "t1.csv", tmp_path / "t2.csv"
+    df.head(50).drop(columns="label").to_csv(t1, index=False); df.tail(80).drop(columns="label").to_csv(t2, index=False)
+    base = {"train": p, "target": "label", "id_cols": ["id"], "models": ["hgb"], "mine_rules": False}
+    pipeline.run({**base, "test": str(t1)}, Monitor("t", {}, mlflow_on=False))
+    s = pipeline.run({**base, "test": str(t2)}, Monitor("t", {}, mlflow_on=False))
+    assert len(pd.read_csv(s["predictions"])) == 80

@@ -18,6 +18,19 @@ Entstanden für den Capgemini-Hackathon Case 3 (*Retail Replenishment Contact Ro
 
 Nach jedem Schritt sagt dir das Plugin genau, was du als Nächstes eingibst.
 
+> ### 💡 Einmal eingerichtet, danach ohne Tokens
+> Claude brauchst du nur zum **Einrichten**. Die Pipeline selbst rechnet ohne KI-Modell (**0 LLM-Tokens**). Tokens kosten nur Claudes Antworten, wenn es die Skills für dich ausführt (grob $0,25–0,80 pro geführtem Durchlauf, je nach Modell).
+>
+> Sobald `automl.config.json` existiert, startest du jeden weiteren Lauf **in einem normalen Terminal, ohne Claude**:
+> ```bash
+> cd <dein-projektordner>
+> automl run       # neu trainieren + predictions.csv schreiben (gecachte Modelle: Sekunden)
+> automl compare   # KPIs aller Läufe
+> ```
+> **Neue Daten vorhersagen:** in `automl.config.json` den Pfad bei `"test"` auf die neue Datei setzen, dann `automl run`.
+>
+> In Claude Code geht auch `! automl run` (kein Modellaufruf), die Ausgabe wird aber bei deiner nächsten Nachricht mitbezahlt. Ein eigenes Terminal ist wirklich kostenlos.
+
 ## 2 Wege
 
 ### Weg A: im Chat mit Claude Code (VS Code oder Terminal)
