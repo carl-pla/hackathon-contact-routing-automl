@@ -1,6 +1,17 @@
 .env
+.venv
 .venv/
 mlruns/
+mlflow.db
 __pycache__/
 catboost_info/
 *.npy
+*.pkl
+.automl_cache/
+cache/
+ui_export/
+demo_data/
+runs/CURRENT
+# neue Vorhersagen nicht veröffentlichen (Repo ist öffentlich); bestehende bleiben versioniert
+runs/**/predictions.csv
+run_final.sh

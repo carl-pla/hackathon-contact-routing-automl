@@ -1,0 +1,79 @@
+{
+  "approach": "pipeline",
+  "run_id": "20261205-142410-f407",
+  "config": {
+    "train": "../Case 3 hackathon-dataset-automl-retail 1/data/train.csv",
+    "test": "../Case 3 hackathon-dataset-automl-retail 1/data/test_features.csv",
+    "target": "contact",
+    "group": "assortment_wave_id",
+    "id_cols": [
+      "row_id"
+    ],
+    "seed": 42,
+    "weight_power": 0.5,
+    "max_iter": 300,
+    "learning_rate": 0.08
+  },
+  "total_runtime_s": 320.4,
+  "llm": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_tokens": 0,
+    "cost_usd": 0.0
+  },
+  "human_interventions": 0,
+  "metrics": {
+    "cv": {
+      "macro_f1": 0.568431,
+      "balanced_accuracy": 0.586378,
+      "weighted_f1": 0.858577,
+      "accuracy": 0.860131
+    }
+  },
+  "steps": [
+    {
+      "name": "load",
+      "status": "ok",
+      "duration_s": 0.062,
+      "cpu_s": 0.042,
+      "rss_mb": 320.3
+    },
+    {
+      "name": "autofeat",
+      "status": "ok",
+      "duration_s": 1.812,
+      "cpu_s": 1.799,
+      "rss_mb": 357.9
+    },
+    {
+      "name": "cv",
+      "status": "ok",
+      "duration_s": 264.316,
+      "cpu_s": 1217.543,
+      "rss_mb": 145.5
+    },
+    {
+      "name": "leakage_check",
+      "status": "ok",
+      "duration_s": 0.103,
+      "cpu_s": 0.102,
+      "rss_mb": 162.3
+    },
+    {
+      "name": "fit_predict",
+      "status": "ok",
+      "duration_s": 52.761,
+      "cpu_s": 252.945,
+      "rss_mb": 108.6
+    },
+    {
+      "name": "package",
+      "status": "ok",
+      "duration_s": 0.04,
+      "cpu_s": 0.204,
+      "rss_mb": 128.2
+    }
+  ],
+  "predictions": "runs/pipeline/20261205-142410-f407/predictions.csv"
+}

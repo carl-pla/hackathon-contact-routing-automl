@@ -1,0 +1,78 @@
+{
+  "approach": "tune_lgbm",
+  "run_id": "20261205-150327-3192",
+  "config": {
+    "model": "lgbm",
+    "trials": 14,
+    "timeout_s": 540
+  },
+  "total_runtime_s": 861.85,
+  "llm": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_tokens": 0,
+    "cost_usd": 0.0
+  },
+  "human_interventions": 0,
+  "metrics": {
+    "cv_default": {
+      "macro_f1": 0.965711,
+      "balanced_accuracy": 0.958275,
+      "weighted_f1": 0.995236,
+      "accuracy": 0.995254
+    },
+    "cv_tuned": {
+      "macro_f1": 0.96348,
+      "balanced_accuracy": 0.957161,
+      "weighted_f1": 0.995392,
+      "accuracy": 0.99541
+    }
+  },
+  "steps": [
+    {
+      "name": "optuna",
+      "status": "ok",
+      "duration_s": 626.064,
+      "cpu_s": 1955.66,
+      "rss_mb": 234.3
+    },
+    {
+      "name": "eval_default",
+      "status": "ok",
+      "duration_s": 177.111,
+      "cpu_s": 523.134,
+      "rss_mb": 203.1
+    },
+    {
+      "name": "eval_tuned",
+      "status": "ok",
+      "duration_s": 54.746,
+      "cpu_s": 173.423,
+      "rss_mb": 214.5
+    }
+  ],
+  "best_params": {
+    "n_estimators": 150,
+    "learning_rate": 0.12963102054284617,
+    "num_leaves": 27,
+    "reg_lambda": 2.113705944064573,
+    "min_child_samples": 14,
+    "weight_power": 0.5640476148244675
+  },
+  "tuning_cv": "3-fold seed7",
+  "eval": {
+    "default": {
+      "macro_f1": 0.965711,
+      "balanced_accuracy": 0.958275,
+      "weighted_f1": 0.995236,
+      "accuracy": 0.995254
+    },
+    "tuned": {
+      "macro_f1": 0.96348,
+      "balanced_accuracy": 0.957161,
+      "weighted_f1": 0.995392,
+      "accuracy": 0.99541
+    }
+  }
+}

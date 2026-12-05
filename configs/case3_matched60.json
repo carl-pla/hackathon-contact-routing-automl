@@ -1,0 +1,16 @@
+{
+ "train": "../Case 3 hackathon-dataset-automl-retail 1/data/train.csv",
+ "test": "../Case 3 hackathon-dataset-automl-retail 1/data/test_features.csv",
+ "target": "contact",
+ "group": "assortment_wave_id",
+ "id_cols": [
+  "row_id"
+ ],
+ "seed": 42,
+ "models": [
+  "lgbm",
+  "xgb"
+ ],
+ "cv": "matched",
+ "matched_w": 0.6
+}
