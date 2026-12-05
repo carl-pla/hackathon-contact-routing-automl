@@ -15,4 +15,4 @@ automl export-ui --out ui_export     # schreibt ui_export/runs.json (Läufe, KPI
 
 ## Datenvertrag (`runs.json`)
 `runs[]`: `run, dataset, cv, models, selected, macro_f1, balanced_acc, weighted_f1, accuracy, runtime_s, llm_tokens, llm_cost_usd, human_interventions, warnings, steps[{name,duration_s,cpu_s,rss_mb,status}], per_class{klasse:{precision,recall,f1,support}}, warnings_list[{code,msg}], feedback[], selection{scores,selected}, model_scores{}`.
-`skills[]`: `name, command, description`.
+`skills[]`: `step, name, say, command, description` (3 Skills in Reihenfolge: 1-setup, 2-train, 3-evaluate; `say` ist der Satz, den man im Chat eingibt).

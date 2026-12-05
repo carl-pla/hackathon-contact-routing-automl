@@ -1,7 +1,7 @@
 {
-  "name": "agentic-automl",
-  "version": "0.1.0",
-  "description": "Kostenbewusste agentische AutoML-Pipeline für tabulare Klassifikation: Setup, Lauf, Live-Status, Nutzer-Feedback, Vergleich auf mehreren Datensätzen. Deterministischer Kern, LLM nur für Entscheidungen.",
+  "name": "system1dev",
+  "version": "0.2.0",
+  "description": "1 Plugin, 2 Wege, 3 Skills: AutoML für tabulare Klassifikation. Schritt 1 einrichten, Schritt 2 trainieren, Schritt 3 auswerten. Deterministischer Kern ohne LLM-Kosten.",
   "author": {"name": "carl-pla"},
   "repository": "https://github.com/carl-pla/hackathon-contact-routing-automl",
   "keywords": ["automl", "tabular", "lightgbm", "xgboost", "agent", "mlops"]
