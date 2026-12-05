@@ -114,3 +114,12 @@ def test_init_question_uses_exit_code_3(tmp_path, monkeypatch):
     from automl import cli
     p = tmp_path / "daten.csv"; pd.DataFrame({"x": [1, 2, 3], "abteilung": list("abc")}).to_csv(p, index=False); monkeypatch.chdir(tmp_path)
     assert cli.main(["init", "--train", str(p)]) == 3
+
+def test_new_test_file_is_not_served_from_cache(tmp_path, monkeypatch):
+    monkeypatch.setattr("automl.common.monitor.RUNS", tmp_path / "runs"); monkeypatch.setattr(pipeline, "CACHE", tmp_path / "cache")
+    p = _toy(tmp_path); df = pd.read_csv(p); t1, t2 = tmp_path / "t1.csv", tmp_path / "t2.csv"
+    df.head(50).drop(columns="label").to_csv(t1, index=False); df.tail(80).drop(columns="label").to_csv(t2, index=False)
+    base = {"train": p, "target": "label", "id_cols": ["id"], "models": ["hgb"], "mine_rules": False}
+    pipeline.run({**base, "test": str(t1)}, Monitor("t", {}, mlflow_on=False))
+    s = pipeline.run({**base, "test": str(t2)}, Monitor("t", {}, mlflow_on=False))
+    assert len(pd.read_csv(s["predictions"])) == 80
