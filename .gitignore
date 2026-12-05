@@ -1,0 +1,6 @@
+.env
+.venv/
+mlruns/
+__pycache__/
+catboost_info/
+*.npy

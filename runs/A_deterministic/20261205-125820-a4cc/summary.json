@@ -1,0 +1,79 @@
+{
+  "approach": "A_deterministic",
+  "run_id": "20261205-125820-a4cc",
+  "config": {
+    "model": "hgb",
+    "cv": "StratifiedGroupKFold5",
+    "seed": 42,
+    "class_weight": "sqrt-balanced"
+  },
+  "total_runtime_s": 67.01,
+  "llm": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_tokens": 0,
+    "cost_usd": 0.0
+  },
+  "human_interventions": 0,
+  "metrics": {
+    "cv": {
+      "macro_f1": 0.555924,
+      "balanced_accuracy": 0.575147,
+      "weighted_f1": 0.845072,
+      "accuracy": 0.846299
+    }
+  },
+  "steps": [
+    {
+      "name": "load",
+      "status": "ok",
+      "duration_s": 0.046,
+      "cpu_s": 0.039,
+      "rss_mb": 332.4
+    },
+    {
+      "name": "profile",
+      "status": "ok",
+      "duration_s": 0.022,
+      "cpu_s": 0.019,
+      "rss_mb": 342.0
+    },
+    {
+      "name": "features",
+      "status": "ok",
+      "duration_s": 0.064,
+      "cpu_s": 0.056,
+      "rss_mb": 362.1
+    },
+    {
+      "name": "cv_train_predict",
+      "status": "ok",
+      "duration_s": 54.088,
+      "cpu_s": 365.793,
+      "rss_mb": 287.0
+    },
+    {
+      "name": "leakage_check",
+      "status": "ok",
+      "duration_s": 0.214,
+      "cpu_s": 0.214,
+      "rss_mb": 285.6
+    },
+    {
+      "name": "fit_full_predict",
+      "status": "ok",
+      "duration_s": 11.473,
+      "cpu_s": 78.662,
+      "rss_mb": 280.1
+    },
+    {
+      "name": "package",
+      "status": "ok",
+      "duration_s": 0.011,
+      "cpu_s": 0.083,
+      "rss_mb": 285.3
+    }
+  ],
+  "predictions": "/Users/carlplacek/coding/hackathon_capgemini/automl/runs/A_deterministic/20261205-125820-a4cc/predictions.csv"
+}
