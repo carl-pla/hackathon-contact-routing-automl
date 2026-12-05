@@ -1,11 +1,11 @@
 """REST-Schnittstelle für das Frontend (Lovable o. ä.). Liest nur runs/*, startet optional Pipeline-Läufe.
 Start: uvicorn api.main:app --reload --port 8000   |   Docs: http://localhost:8000/docs
 """
-import json, subprocess, sys, uuid, threading
+import json, os, subprocess, sys, uuid, threading
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 ROOT = Path(__file__).resolve().parent.parent
 RUNS = ROOT / "runs"
@@ -16,6 +16,16 @@ app = FastAPI(title="Contact Routing Pipeline API", version="0.1.0")
 # Für die Entwicklung offen; vor Produktivbetrieb auf die Lovable-Domain einschränken.
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 JOBS: dict[str, dict] = {}
+API_KEY = os.environ.get("API_KEY")  # gesetzt => Header X-API-Key erforderlich (außer /health, OPTIONS)
+
+
+@app.middleware("http")
+async def require_key(request, call_next):
+    if API_KEY and request.method != "OPTIONS" and request.url.path != "/health" \
+            and request.headers.get("x-api-key") != API_KEY:
+        return JSONResponse({"detail": "invalid or missing X-API-Key"}, status_code=401,
+                            headers={"Access-Control-Allow-Origin": "*"})
+    return await call_next(request)
 
 
 def _summaries():
