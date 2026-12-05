@@ -1,0 +1,141 @@
+{
+  "approach": "pipeline",
+  "run_id": "20261205-151541-08a9",
+  "config": {
+    "models": [
+      "lgbm",
+      "xgb"
+    ],
+    "cv": "stratified",
+    "folds": 5,
+    "seed": 42,
+    "mine_rules": false,
+    "train": "demo_data/synthetic_dates.csv",
+    "target": "label",
+    "id_cols": [
+      "id"
+    ]
+  },
+  "total_runtime_s": 63.13,
+  "llm": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_tokens": 0,
+    "cost_usd": 0.0
+  },
+  "human_interventions": 0,
+  "metrics": {
+    "cv_lgbm": {
+      "macro_f1": 0.709148,
+      "balanced_accuracy": 0.664952,
+      "weighted_f1": 0.877587,
+      "accuracy": 0.88475
+    },
+    "cv_xgb": {
+      "macro_f1": 0.707296,
+      "balanced_accuracy": 0.663672,
+      "weighted_f1": 0.875626,
+      "accuracy": 0.88275
+    },
+    "cv": {
+      "macro_f1": 0.709148,
+      "balanced_accuracy": 0.664952,
+      "weighted_f1": 0.877587,
+      "accuracy": 0.88475
+    }
+  },
+  "warnings": [
+    {
+      "code": "id_like_feature",
+      "msg": "Feature(s) fast eindeutig pro Zeile (ID-Verdacht): ['num0', 'num1', 'num2', 'num3', 'num4']",
+      "columns": [
+        "num0",
+        "num1",
+        "num2",
+        "num3",
+        "num4",
+        "num5",
+        "num6",
+        "num7",
+        "num8",
+        "num9",
+        "num10",
+        "num11"
+      ]
+    },
+    {
+      "code": "id_like_feature",
+      "msg": "Feature(s) fast eindeutig pro Zeile (ID-Verdacht): ['num0', 'num1', 'num2', 'num3', 'num4']",
+      "columns": [
+        "num0",
+        "num1",
+        "num2",
+        "num3",
+        "num4",
+        "num5",
+        "num6",
+        "num7",
+        "num8",
+        "num9",
+        "num10",
+        "num11"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "name": "load",
+      "status": "ok",
+      "duration_s": 0.004,
+      "cpu_s": 0.004,
+      "rss_mb": 142.8
+    },
+    {
+      "name": "autofeat",
+      "status": "ok",
+      "duration_s": 0.017,
+      "cpu_s": 0.016,
+      "rss_mb": 149.2
+    },
+    {
+      "name": "coverage_rules",
+      "status": "ok",
+      "duration_s": 0.0,
+      "cpu_s": 0.0,
+      "rss_mb": 149.2
+    },
+    {
+      "name": "cv_lgbm",
+      "status": "ok",
+      "duration_s": 53.024,
+      "cpu_s": 100.698,
+      "rss_mb": 138.6
+    },
+    {
+      "name": "cv_xgb",
+      "status": "ok",
+      "duration_s": 9.881,
+      "cpu_s": 14.46,
+      "rss_mb": 140.6
+    },
+    {
+      "name": "leakage_check",
+      "status": "ok",
+      "duration_s": 0.0,
+      "cpu_s": 0.0,
+      "rss_mb": 144.0
+    }
+  ],
+  "predictions": null,
+  "models": [
+    "lgbm",
+    "xgb"
+  ],
+  "selected": "lgbm",
+  "candidate_scores": {
+    "lgbm": 0.709148,
+    "xgb": 0.707296,
+    "blend": 0.70544
+  }
+}

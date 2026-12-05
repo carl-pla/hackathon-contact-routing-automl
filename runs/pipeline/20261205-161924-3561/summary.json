@@ -1,0 +1,133 @@
+{
+  "approach": "pipeline",
+  "run_id": "20261205-161924-3561",
+  "config": {
+    "models": [
+      "lgbm",
+      "xgb"
+    ],
+    "cv": "matched",
+    "folds": 5,
+    "seed": 42,
+    "mine_rules": true,
+    "train": "../Case 3 hackathon-dataset-automl-retail 1/data/train.csv",
+    "test": "../Case 3 hackathon-dataset-automl-retail 1/data/test_features.csv",
+    "target": "contact",
+    "group": "assortment_wave_id",
+    "id_cols": [
+      "row_id"
+    ],
+    "matched_w": 0.6,
+    "params": {
+      "lgbm": {
+        "weight_power": 0.25
+      }
+    }
+  },
+  "total_runtime_s": 297.08,
+  "llm": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_tokens": 0,
+    "cost_usd": 0.0
+  },
+  "human_interventions": 0,
+  "metrics": {
+    "cv_lgbm": {
+      "macro_f1": 0.931222,
+      "balanced_accuracy": 0.928698,
+      "weighted_f1": 0.9942,
+      "accuracy": 0.994208
+    },
+    "cv_xgb": {
+      "macro_f1": 0.938595,
+      "balanced_accuracy": 0.940204,
+      "weighted_f1": 0.994075,
+      "accuracy": 0.994052
+    },
+    "cv": {
+      "macro_f1": 0.938595,
+      "balanced_accuracy": 0.940204,
+      "weighted_f1": 0.994075,
+      "accuracy": 0.994052
+    }
+  },
+  "warnings": [],
+  "steps": [
+    {
+      "name": "load",
+      "status": "ok",
+      "duration_s": 0.043,
+      "cpu_s": 0.037,
+      "rss_mb": 313.1
+    },
+    {
+      "name": "autofeat",
+      "status": "ok",
+      "duration_s": 9.981,
+      "cpu_s": 9.973,
+      "rss_mb": 395.0
+    },
+    {
+      "name": "coverage_rules",
+      "status": "ok",
+      "duration_s": 3.652,
+      "cpu_s": 3.635,
+      "rss_mb": 431.9
+    },
+    {
+      "name": "folds",
+      "status": "ok",
+      "duration_s": 36.454,
+      "cpu_s": 36.434,
+      "rss_mb": 149.1
+    },
+    {
+      "name": "cv_lgbm",
+      "status": "ok",
+      "duration_s": 119.992,
+      "cpu_s": 377.637,
+      "rss_mb": 274.6
+    },
+    {
+      "name": "cv_xgb",
+      "status": "ok",
+      "duration_s": 101.215,
+      "cpu_s": 374.849,
+      "rss_mb": 214.0
+    },
+    {
+      "name": "leakage_check",
+      "status": "ok",
+      "duration_s": 0.0,
+      "cpu_s": 0.0,
+      "rss_mb": 255.1
+    },
+    {
+      "name": "fit_predict",
+      "status": "ok",
+      "duration_s": 22.137,
+      "cpu_s": 83.227,
+      "rss_mb": 219.4
+    },
+    {
+      "name": "package",
+      "status": "ok",
+      "duration_s": 0.015,
+      "cpu_s": 0.014,
+      "rss_mb": 227.8
+    }
+  ],
+  "predictions": "runs/pipeline/20261205-161924-3561/predictions.csv",
+  "models": [
+    "lgbm",
+    "xgb"
+  ],
+  "selected": "xgb",
+  "candidate_scores": {
+    "lgbm": 0.931222,
+    "xgb": 0.938595,
+    "blend": 0.934012
+  }
+}

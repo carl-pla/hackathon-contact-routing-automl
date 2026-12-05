@@ -9,8 +9,11 @@ from fastapi.responses import FileResponse, JSONResponse
 
 ROOT = Path(__file__).resolve().parent.parent
 RUNS = ROOT / "runs"
-APPROACHES = {"baselines": "approaches.baselines", "A_deterministic": "approaches.a_deterministic",
-              "B_catnative": "approaches.b_catnative"}
+# Startbare Läufe: Argumente für `python ...` (cwd = Repo-Root, Läufe landen in runs/)
+APPROACHES = {"pipeline": ["-m", "automl", "run", "--config", "configs/case3_final.json"],
+              "baselines": ["-m", "automl.experiments.baselines"],
+              "A_deterministic": ["-m", "automl.experiments.a_deterministic"],
+              "B_catnative": ["-m", "automl.experiments.b_catnative"]}
 
 app = FastAPI(title="Contact Routing Pipeline API", version="0.1.0")
 # Für die Entwicklung offen; vor Produktivbetrieb auf die Lovable-Domain einschränken.
@@ -36,6 +39,14 @@ def _summaries():
     return out
 
 
+def _model(s):
+    """Modellname für Tabellen: altes Feld `model` oder Modelle + Validierungsschema der neuen Pipeline."""
+    c = s.get("config", {})
+    if c.get("model"): return c["model"]
+    if c.get("models"): return "+".join(c["models"]) + f" [{c.get('cv', 'stratified')}{'+sku' if c.get('cv_group_cols') else ''}]"
+    return None
+
+
 def _find(approach, run_id):
     d = RUNS / approach / run_id
     if not (d / "summary.json").exists(): raise HTTPException(404, "run not found")
@@ -49,7 +60,7 @@ def health(): return {"status": "ok"}
 @app.get("/api/runs")
 def runs():
     """Alle Läufe, neueste zuerst (Kurzform)."""
-    rows = [{"approach": s["approach"], "run_id": s["run_id"], "model": s["config"].get("model"),
+    rows = [{"approach": s["approach"], "run_id": s["run_id"], "model": _model(s),
              "metrics": s["metrics"], "runtime_s": s["total_runtime_s"],
              "tokens": s["llm"]["input_tokens"] + s["llm"]["output_tokens"], "cost_usd": s["llm"]["cost_usd"]}
             for s in _summaries()]
@@ -76,8 +87,8 @@ def summary():
         if not blocks: continue
         name, m = max(blocks.items(), key=lambda kv: kv[1]["macro_f1"])
         if s["approach"] == "baseline_dtree20": base = m["macro_f1"]
-        rows[(s["approach"], s["config"].get("model"))] = {
-            "approach": s["approach"], "model": s["config"].get("model"), "run_id": s["run_id"], "metric_block": name,
+        rows[(s["approach"], _model(s))] = {
+            "approach": s["approach"], "model": _model(s), "run_id": s["run_id"], "metric_block": name,
             "macro_f1": m["macro_f1"], "balanced_accuracy": m["balanced_accuracy"], "weighted_f1": m["weighted_f1"],
             "accuracy": m["accuracy"], "runtime_s": s["total_runtime_s"],
             "tokens": s["llm"]["input_tokens"] + s["llm"]["output_tokens"], "cost_usd": s["llm"]["cost_usd"],
@@ -116,7 +127,7 @@ def predictions(approach: str, run_id: str):
 
 def _run_job(job_id, module):
     JOBS[job_id]["status"] = "running"
-    p = subprocess.run([sys.executable, "-m", module], cwd=ROOT, capture_output=True, text=True)
+    p = subprocess.run([sys.executable, *module], cwd=ROOT, capture_output=True, text=True)
     JOBS[job_id].update(status="done" if p.returncode == 0 else "failed", output=p.stdout[-2000:], error=p.stderr[-2000:])
 
 

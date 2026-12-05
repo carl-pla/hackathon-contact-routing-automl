@@ -1,0 +1,120 @@
+{
+  "approach": "pipeline",
+  "run_id": "20261205-152928-11eb",
+  "config": {
+    "models": [
+      "lgbm",
+      "xgb"
+    ],
+    "cv": "stratified",
+    "folds": 5,
+    "seed": 42,
+    "mine_rules": true,
+    "train": "../Case 3 hackathon-dataset-automl-retail 1/data/train.csv",
+    "test": "../Case 3 hackathon-dataset-automl-retail 1/data/test_features.csv",
+    "target": "contact",
+    "group": "assortment_wave_id",
+    "id_cols": [
+      "row_id"
+    ]
+  },
+  "total_runtime_s": 244.64,
+  "llm": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_tokens": 0,
+    "cost_usd": 0.0
+  },
+  "human_interventions": 0,
+  "metrics": {
+    "cv_lgbm": {
+      "macro_f1": 0.965711,
+      "balanced_accuracy": 0.958275,
+      "weighted_f1": 0.995236,
+      "accuracy": 0.995254
+    },
+    "cv_xgb": {
+      "macro_f1": 0.962499,
+      "balanced_accuracy": 0.957522,
+      "weighted_f1": 0.994896,
+      "accuracy": 0.99491
+    },
+    "cv": {
+      "macro_f1": 0.965711,
+      "balanced_accuracy": 0.958275,
+      "weighted_f1": 0.995236,
+      "accuracy": 0.995254
+    }
+  },
+  "warnings": [],
+  "steps": [
+    {
+      "name": "load",
+      "status": "ok",
+      "duration_s": 0.041,
+      "cpu_s": 0.038,
+      "rss_mb": 307.2
+    },
+    {
+      "name": "autofeat",
+      "status": "ok",
+      "duration_s": 1.737,
+      "cpu_s": 1.736,
+      "rss_mb": 356.9
+    },
+    {
+      "name": "coverage_rules",
+      "status": "ok",
+      "duration_s": 2.99,
+      "cpu_s": 2.972,
+      "rss_mb": 311.1
+    },
+    {
+      "name": "cv_lgbm",
+      "status": "ok",
+      "duration_s": 112.719,
+      "cpu_s": 341.421,
+      "rss_mb": 249.4
+    },
+    {
+      "name": "cv_xgb",
+      "status": "ok",
+      "duration_s": 90.805,
+      "cpu_s": 315.154,
+      "rss_mb": 208.8
+    },
+    {
+      "name": "leakage_check",
+      "status": "ok",
+      "duration_s": 0.0,
+      "cpu_s": 0.0,
+      "rss_mb": 217.5
+    },
+    {
+      "name": "fit_predict",
+      "status": "ok",
+      "duration_s": 32.627,
+      "cpu_s": 107.677,
+      "rss_mb": 213.1
+    },
+    {
+      "name": "package",
+      "status": "ok",
+      "duration_s": 0.013,
+      "cpu_s": 0.011,
+      "rss_mb": 222.4
+    }
+  ],
+  "predictions": "runs/pipeline/20261205-152928-11eb/predictions.csv",
+  "models": [
+    "lgbm",
+    "xgb"
+  ],
+  "selected": "lgbm",
+  "candidate_scores": {
+    "lgbm": 0.965711,
+    "xgb": 0.962499,
+    "blend": 0.965344
+  }
+}

@@ -1,8 +1,13 @@
 pandas
 numpy
 scikit-learn
+lightgbm
+xgboost
 catboost
+optuna
 psutil
 mlflow
 fastapi
 uvicorn
+httpx
+pytest

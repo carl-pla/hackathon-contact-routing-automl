@@ -1,0 +1,108 @@
+{
+  "approach": "pipeline",
+  "run_id": "20261205-153344-813d",
+  "config": {
+    "models": [
+      "dtree"
+    ],
+    "cv": "group",
+    "folds": 5,
+    "seed": 42,
+    "mine_rules": false,
+    "train": "../Case 3 hackathon-dataset-automl-retail 1/data/train.csv",
+    "test": "../Case 3 hackathon-dataset-automl-retail 1/data/test_features.csv",
+    "target": "contact",
+    "group": "assortment_wave_id",
+    "id_cols": [
+      "row_id"
+    ],
+    "cv_group_cols": [
+      "assortment_wave_id",
+      "sku_activation_date",
+      "packaging_revision_no"
+    ]
+  },
+  "total_runtime_s": 11.65,
+  "llm": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_tokens": 0,
+    "cost_usd": 0.0
+  },
+  "human_interventions": 0,
+  "metrics": {
+    "cv_dtree": {
+      "macro_f1": 0.839407,
+      "balanced_accuracy": 0.836357,
+      "weighted_f1": 0.970951,
+      "accuracy": 0.971071
+    },
+    "cv": {
+      "macro_f1": 0.839407,
+      "balanced_accuracy": 0.836357,
+      "weighted_f1": 0.970951,
+      "accuracy": 0.971071
+    }
+  },
+  "warnings": [],
+  "steps": [
+    {
+      "name": "load",
+      "status": "ok",
+      "duration_s": 0.041,
+      "cpu_s": 0.037,
+      "rss_mb": 326.4
+    },
+    {
+      "name": "autofeat",
+      "status": "ok",
+      "duration_s": 1.803,
+      "cpu_s": 1.803,
+      "rss_mb": 311.3
+    },
+    {
+      "name": "coverage_rules",
+      "status": "ok",
+      "duration_s": 0.004,
+      "cpu_s": 0.004,
+      "rss_mb": 316.2
+    },
+    {
+      "name": "cv_dtree",
+      "status": "ok",
+      "duration_s": 3.978,
+      "cpu_s": 3.971,
+      "rss_mb": 328.4
+    },
+    {
+      "name": "leakage_check",
+      "status": "ok",
+      "duration_s": 0.0,
+      "cpu_s": 0.0,
+      "rss_mb": 287.3
+    },
+    {
+      "name": "fit_predict",
+      "status": "ok",
+      "duration_s": 0.996,
+      "cpu_s": 0.992,
+      "rss_mb": 264.4
+    },
+    {
+      "name": "package",
+      "status": "ok",
+      "duration_s": 0.009,
+      "cpu_s": 0.007,
+      "rss_mb": 267.2
+    }
+  ],
+  "predictions": "runs/pipeline/20261205-153344-813d/predictions.csv",
+  "models": [
+    "dtree"
+  ],
+  "selected": "dtree",
+  "candidate_scores": {
+    "dtree": 0.839407
+  }
+}

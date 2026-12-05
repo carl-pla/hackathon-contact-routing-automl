@@ -1,0 +1,104 @@
+{
+  "approach": "pipeline",
+  "run_id": "20261205-151535-41c0",
+  "config": {
+    "models": [
+      "lgbm",
+      "xgb"
+    ],
+    "cv": "stratified",
+    "folds": 5,
+    "seed": 42,
+    "mine_rules": false,
+    "train": "demo_data/wine.csv",
+    "target": "label",
+    "id_cols": [
+      "id"
+    ]
+  },
+  "total_runtime_s": 6.57,
+  "llm": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_tokens": 0,
+    "cost_usd": 0.0
+  },
+  "human_interventions": 0,
+  "metrics": {
+    "cv_lgbm": {
+      "macro_f1": 0.967059,
+      "balanced_accuracy": 0.967672,
+      "weighted_f1": 0.966307,
+      "accuracy": 0.966292
+    },
+    "cv_xgb": {
+      "macro_f1": 0.960809,
+      "balanced_accuracy": 0.962977,
+      "weighted_f1": 0.960663,
+      "accuracy": 0.960674
+    },
+    "cv": {
+      "macro_f1": 0.967059,
+      "balanced_accuracy": 0.967672,
+      "weighted_f1": 0.966307,
+      "accuracy": 0.966292
+    }
+  },
+  "warnings": [],
+  "steps": [
+    {
+      "name": "load",
+      "status": "ok",
+      "duration_s": 0.002,
+      "cpu_s": 0.002,
+      "rss_mb": 210.3
+    },
+    {
+      "name": "autofeat",
+      "status": "ok",
+      "duration_s": 0.004,
+      "cpu_s": 0.004,
+      "rss_mb": 210.8
+    },
+    {
+      "name": "coverage_rules",
+      "status": "ok",
+      "duration_s": 0.0,
+      "cpu_s": 0.0,
+      "rss_mb": 210.9
+    },
+    {
+      "name": "cv_lgbm",
+      "status": "ok",
+      "duration_s": 4.993,
+      "cpu_s": 9.43,
+      "rss_mb": 139.9
+    },
+    {
+      "name": "cv_xgb",
+      "status": "ok",
+      "duration_s": 1.536,
+      "cpu_s": 1.636,
+      "rss_mb": 139.3
+    },
+    {
+      "name": "leakage_check",
+      "status": "ok",
+      "duration_s": 0.0,
+      "cpu_s": 0.0,
+      "rss_mb": 139.3
+    }
+  ],
+  "predictions": null,
+  "models": [
+    "lgbm",
+    "xgb"
+  ],
+  "selected": "lgbm",
+  "candidate_scores": {
+    "lgbm": 0.967059,
+    "xgb": 0.960809,
+    "blend": 0.967059
+  }
+}

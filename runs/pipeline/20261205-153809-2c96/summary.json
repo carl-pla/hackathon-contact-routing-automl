@@ -1,0 +1,103 @@
+{
+  "approach": "pipeline",
+  "run_id": "20261205-153809-2c96",
+  "config": {
+    "models": [
+      "dtree"
+    ],
+    "cv": "group",
+    "folds": 5,
+    "seed": 42,
+    "mine_rules": false,
+    "train": "../Case 3 hackathon-dataset-automl-retail 1/data/train.csv",
+    "test": "../Case 3 hackathon-dataset-automl-retail 1/data/test_features.csv",
+    "target": "contact",
+    "group": "assortment_wave_id",
+    "id_cols": [
+      "row_id"
+    ]
+  },
+  "total_runtime_s": 8.62,
+  "llm": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_tokens": 0,
+    "cost_usd": 0.0
+  },
+  "human_interventions": 0,
+  "metrics": {
+    "cv_dtree": {
+      "macro_f1": 0.497456,
+      "balanced_accuracy": 0.551304,
+      "weighted_f1": 0.819567,
+      "accuracy": 0.816839
+    },
+    "cv": {
+      "macro_f1": 0.497456,
+      "balanced_accuracy": 0.551304,
+      "weighted_f1": 0.819567,
+      "accuracy": 0.816839
+    }
+  },
+  "warnings": [],
+  "steps": [
+    {
+      "name": "load",
+      "status": "ok",
+      "duration_s": 0.04,
+      "cpu_s": 0.037,
+      "rss_mb": 306.7
+    },
+    {
+      "name": "autofeat",
+      "status": "ok",
+      "duration_s": 1.739,
+      "cpu_s": 1.739,
+      "rss_mb": 333.1
+    },
+    {
+      "name": "coverage_rules",
+      "status": "ok",
+      "duration_s": 0.004,
+      "cpu_s": 0.004,
+      "rss_mb": 330.1
+    },
+    {
+      "name": "cv_dtree",
+      "status": "ok",
+      "duration_s": 3.914,
+      "cpu_s": 3.908,
+      "rss_mb": 213.7
+    },
+    {
+      "name": "leakage_check",
+      "status": "ok",
+      "duration_s": 0.094,
+      "cpu_s": 0.094,
+      "rss_mb": 198.2
+    },
+    {
+      "name": "fit_predict",
+      "status": "ok",
+      "duration_s": 0.976,
+      "cpu_s": 0.976,
+      "rss_mb": 236.2
+    },
+    {
+      "name": "package",
+      "status": "ok",
+      "duration_s": 0.007,
+      "cpu_s": 0.006,
+      "rss_mb": 240.2
+    }
+  ],
+  "predictions": "runs/pipeline/20261205-153809-2c96/predictions.csv",
+  "models": [
+    "dtree"
+  ],
+  "selected": "dtree",
+  "candidate_scores": {
+    "dtree": 0.497456
+  }
+}

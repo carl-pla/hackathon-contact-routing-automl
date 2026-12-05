@@ -1,0 +1,151 @@
+{
+  "approach": "agent_loop",
+  "run_id": "20261205-141042-441f",
+  "config": {
+    "model": "haiku",
+    "llm": "haiku",
+    "budget_iters": 4,
+    "cv": "StratifiedGroupKFold5",
+    "seed": 42
+  },
+  "total_runtime_s": 795.79,
+  "llm": {
+    "calls": 3,
+    "input_tokens": 4971,
+    "output_tokens": 537,
+    "cache_tokens": 0,
+    "cost_usd": 0.001262
+  },
+  "human_interventions": 0,
+  "metrics": {
+    "iter0": {
+      "macro_f1": 0.545664,
+      "balanced_accuracy": 0.564573,
+      "weighted_f1": 0.842518,
+      "accuracy": 0.844285
+    },
+    "iter1": {
+      "macro_f1": 0.569649,
+      "balanced_accuracy": 0.596871,
+      "weighted_f1": 0.864901,
+      "accuracy": 0.868156
+    },
+    "iter2": {
+      "macro_f1": 0.569649,
+      "balanced_accuracy": 0.596871,
+      "weighted_f1": 0.864901,
+      "accuracy": 0.868156
+    },
+    "iter3": {
+      "macro_f1": 0.555981,
+      "balanced_accuracy": 0.598677,
+      "weighted_f1": 0.862418,
+      "accuracy": 0.865408
+    }
+  },
+  "steps": [
+    {
+      "name": "load",
+      "status": "ok",
+      "duration_s": 0.098,
+      "cpu_s": 0.057,
+      "rss_mb": 321.1
+    },
+    {
+      "name": "profile+features",
+      "status": "ok",
+      "duration_s": 0.139,
+      "cpu_s": 0.092,
+      "rss_mb": 349.1
+    },
+    {
+      "name": "iter0_eval",
+      "status": "ok",
+      "duration_s": 641.532,
+      "cpu_s": 232.962,
+      "rss_mb": 99.3
+    },
+    {
+      "name": "iter1_eval",
+      "status": "ok",
+      "duration_s": 53.026,
+      "cpu_s": 193.601,
+      "rss_mb": 119.0
+    },
+    {
+      "name": "iter2_eval",
+      "status": "ok",
+      "duration_s": 50.943,
+      "cpu_s": 188.897,
+      "rss_mb": 249.9
+    },
+    {
+      "name": "iter3_eval",
+      "status": "ok",
+      "duration_s": 40.815,
+      "cpu_s": 149.43,
+      "rss_mb": 283.1
+    }
+  ],
+  "best_cfg": {
+    "weight_power": 0.8,
+    "max_iter": 250,
+    "learning_rate": 0.06,
+    "max_leaf_nodes": 31,
+    "l2": 2
+  },
+  "history": [
+    {
+      "cfg": {
+        "weight_power": 0.5,
+        "max_iter": 150,
+        "learning_rate": 0.1,
+        "max_leaf_nodes": 31,
+        "l2": 1
+      },
+      "macro_f1": 0.545664,
+      "balanced_accuracy": 0.564573,
+      "weighted_f1": 0.842518,
+      "accuracy": 0.844285
+    },
+    {
+      "cfg": {
+        "weight_power": 0.8,
+        "max_iter": 250,
+        "learning_rate": 0.06,
+        "max_leaf_nodes": 31,
+        "l2": 2
+      },
+      "macro_f1": 0.569649,
+      "balanced_accuracy": 0.596871,
+      "weighted_f1": 0.864901,
+      "accuracy": 0.868156
+    },
+    {
+      "cfg": {
+        "weight_power": 0.8,
+        "max_iter": 300,
+        "learning_rate": 0.06,
+        "max_leaf_nodes": 31,
+        "l2": 2
+      },
+      "macro_f1": 0.569649,
+      "balanced_accuracy": 0.596871,
+      "weighted_f1": 0.864901,
+      "accuracy": 0.868156
+    },
+    {
+      "cfg": {
+        "weight_power": 1.0,
+        "max_iter": 250,
+        "learning_rate": 0.06,
+        "max_leaf_nodes": 31,
+        "l2": 2
+      },
+      "macro_f1": 0.555981,
+      "balanced_accuracy": 0.598677,
+      "weighted_f1": 0.862418,
+      "accuracy": 0.865408
+    }
+  ]
+}
