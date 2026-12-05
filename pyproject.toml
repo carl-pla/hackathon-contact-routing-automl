@@ -1,5 +1,5 @@
 [project]
-name = "system1dev"
+name = "agentic-automl"
 version = "0.2.0"
 description = "Kostenbewusste agentische AutoML-Pipeline für tabulare Klassifikation (deterministischer Kern, LLM nur für Entscheidungen)"
 requires-python = ">=3.10"
@@ -10,7 +10,7 @@ api = ["fastapi", "uvicorn"]
 dev = ["pytest"]
 [project.scripts]
 automl = "automl.cli:main"
-system1dev = "automl.cli:main"
+agentic-automl = "automl.cli:main"
 [build-system]
 requires = ["setuptools"]
 build-backend = "setuptools.build_meta"

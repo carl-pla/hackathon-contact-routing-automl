@@ -1,6 +1,6 @@
 ---
 name: 3-evaluate
-description: Schritt 3 von 3 des Plugins system1dev. Zeigt und erklärt die Ergebnisse (KPIs, Vergleich mit Baseline und früheren Läufen, Vorhersage-Datei), optional Tuning, Demo-Datensätze und Export fürs Dashboard. Verwenden bei "zeig die ergebnisse", "wie gut ist das modell", "vergleiche", "baseline", "tune", "demo", "export".
+description: Schritt 3 von 3 des Plugins agentic-automl. Zeigt und erklärt die Ergebnisse (KPIs, Vergleich mit Baseline und früheren Läufen, Vorhersage-Datei), optional Tuning, Demo-Datensätze und Export fürs Dashboard. Verwenden bei "zeig die ergebnisse", "wie gut ist das modell", "vergleiche", "baseline", "tune", "demo", "export".
 ---
 
 # Schritt 3: Auswerten
