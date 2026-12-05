@@ -2,8 +2,8 @@
 
 Kostenbewusste agentische AutoML-Pipeline für **tabulare Klassifikation**. Entstanden für den Capgemini-Hackathon Case 3 (*Retail Replenishment Contact Routing*, 16 Klassen, stark unbalanciert), aber datensatz-agnostisch gebaut und auf weiteren Datensätzen getestet.
 
-> ### Aktueller realistischer Score: **Macro-F1 0.939**
-> XGBoost mit Gruppen-Aggregaten, gemessen mit der Validierung, die den echten Test nachbildet (`matched`, w = 0,60). DecisionTree-Baseline unter denselben Bedingungen: 0.887.
+> ### Aktueller realistischer Score: **Macro-F1 0.940**
+> XGBoost mit Subsampling und Gruppen-Aggregaten, gemessen mit der Validierung, die den echten Test nachbildet (`matched`, w = 0,60). DecisionTree-Baseline unter denselben Bedingungen: 0.887.
 > Erwarteter Testwert: **0.91–0.94**. Der echte Testscore liegt nur bei der Jury (Test-Labels sind nicht verfügbar).
 > **Die 0.966 weiter unten ist kein realer Score**, sondern das Ergebnis einer zufälligen Kreuzvalidierung, die für diesen Datensatz zu optimistisch ist.
 
@@ -171,6 +171,7 @@ ui/                 Lovable-Prompt, Datenvertrag, Beispieldaten
 
 - **Cache-Fehler (behoben):** Der OOF-Cache kannte `matched_w` nicht, zwei Läufe mit w = 0,60 haben Ergebnisse von w = 0,45 wiederverwendet. Der Cache-Schlüssel enthält jetzt einen Hash der Fold-Zuordnung, die beiden Läufe wurden entfernt und die Baseline frisch berechnet (0.887 statt fälschlich 0.901).
 - **Baseline-Vergleich:** `/api/summary` vergleicht jeden Lauf nur mit der DecisionTree-Baseline desselben Datensatzes und desselben Validierungsschemas (`baselines`, `baseline_dtree_macro_f1`, `delta_vs_dtree` je Zeile). Fehlt die Baseline für ein Schema, ist `beats_dtree_baseline` `null`.
+- **XGBoost-Subsampling (übernommen):** `subsample` und `colsample_bytree` 0,8 sind auf drei unabhängigen matched-Aufteilungen (Fold-Seeds 42/7/123) jeweils besser, im Mittel 0.933 statt 0.930. Schwellen für schwache Klassen, Blends und langsameres Training bringen nichts zusätzlich (`automl/experiments/boost2.py`). Dabei gefunden: `models.py` hat zusätzliche Parameter vorher stillschweigend ignoriert, und der Pipeline-Cache kannte die Modell-Standardwerte nicht. Beides ist behoben.
 - **Fold-Varianz:** Mit einer zweiten, unabhängigen matched-Aufteilung (Fold-Seed 7 statt 42) erreicht XGBoost 0.923 statt 0.939, der Blend aus XGBoost und LightGBM 0.927 statt 0.937. Seed-Bagging bringt bei XGBoost nichts, ohne Subsampling ist das Modell deterministisch.
 - **Kalibrierung:** `matched` kalibriert w auf den fünf Schlüsseln mit der größten Abweichung. Diese Schlüssel sind oft fast identisch. Für Case 3 wurde w = 0,60 deshalb manuell gegen unabhängige Schlüssel geprüft und in `configs/case3_final.json` als `matched_w` gesetzt.
 - **LLM-Zugang:** ohne API-Key über `claude -p` mit minimalem Kontext (~600 statt ~82.000 Tokens Overhead pro Aufruf).

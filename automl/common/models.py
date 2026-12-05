@@ -4,7 +4,8 @@ import numpy as np, pandas as pd
 DEFAULTS = {
     "hgb":  {"max_iter": 300, "learning_rate": 0.08, "l2": 1.0, "weight_power": 0.5},
     "lgbm": {"n_estimators": 400, "learning_rate": 0.06, "num_leaves": 31, "reg_lambda": 1.0, "weight_power": 0.5, "min_child_samples": 10},
-    "xgb":  {"n_estimators": 300, "learning_rate": 0.1, "max_depth": 6, "reg_lambda": 1.0, "weight_power": 0.5},
+    "xgb":  {"n_estimators": 300, "learning_rate": 0.1, "max_depth": 6, "reg_lambda": 1.0, "weight_power": 0.5,
+             "subsample": 0.8, "colsample_bytree": 0.8},   # Subsampling: auf 3 matched-Aufteilungen jeweils besser (+0.003)
     "cat":  {"iterations": 400, "learning_rate": 0.1, "depth": 6, "l2_leaf_reg": 3.0},
     "et":   {"n_estimators": 400, "min_samples_leaf": 1},
     "dummy": {}, "dtree": {"max_depth": 20},
@@ -15,6 +16,7 @@ def _w(y, p):
 
 def fit_proba(name, params, Xa, ya, Xb, k, seed=42, threads=-1):
     P = {**DEFAULTS[name], **(params or {})}
+    extra = {k: v for k, v in (params or {}).items() if k not in DEFAULTS[name]}   # z. B. subsample: früher stillschweigend ignoriert
     out_cls = None
     if name == "hgb":
         from sklearn.ensemble import HistGradientBoostingClassifier as M
@@ -23,13 +25,13 @@ def fit_proba(name, params, Xa, ya, Xb, k, seed=42, threads=-1):
     elif name == "lgbm":
         from lightgbm import LGBMClassifier as M
         m = M(n_estimators=P["n_estimators"], learning_rate=P["learning_rate"], num_leaves=P["num_leaves"], reg_lambda=P["reg_lambda"],
-              min_child_samples=P["min_child_samples"], random_state=seed, verbose=-1, n_jobs=threads)
+              min_child_samples=P["min_child_samples"], random_state=seed, verbose=-1, n_jobs=threads, **extra)
         m.fit(Xa, ya, sample_weight=_w(ya, P["weight_power"])); pr = m.predict_proba(Xb)
     elif name == "xgb":
         from xgboost import XGBClassifier as M
         cls = np.unique(ya); remap = {c: i for i, c in enumerate(cls)}
         m = M(n_estimators=P["n_estimators"], learning_rate=P["learning_rate"], max_depth=P["max_depth"], reg_lambda=P["reg_lambda"],
-              tree_method="hist", random_state=seed, n_jobs=threads)
+              subsample=P["subsample"], colsample_bytree=P["colsample_bytree"], tree_method="hist", random_state=seed, n_jobs=threads, **extra)
         m.fit(Xa, np.array([remap[c] for c in ya]), sample_weight=_w(ya, P["weight_power"])); pr = m.predict_proba(Xb); out_cls = cls
     elif name == "cat":
         from catboost import CatBoostClassifier as M
