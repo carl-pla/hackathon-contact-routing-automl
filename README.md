@@ -109,14 +109,18 @@ Für Case 3 liegen fertige Konfigurationen unter `configs/` (`case3_final.json` 
 /plugin install agentic-automl@agentic-automl
 ```
 
-| Skill | Zweck |
-|---|---|
-| `/agentic-automl:setup` | Installation prüfen, Konfiguration aus CSV erzeugen |
-| `/agentic-automl:run` | Pipeline im Hintergrund starten, KPIs zusammenfassen |
-| `/agentic-automl:status` | Live-Stand und Warnungen erklären |
-| `/agentic-automl:feedback` | Nutzer-Rückmeldung an den laufenden Lauf (Feature entfernen, Modell überspringen, Stopp) |
-| `/agentic-automl:evaluate` | Mehrere Datensätze testen und vergleichen |
-| `/agentic-automl:tune` | Optuna mit Zeit- und Trial-Budget |
+Die Skills heißen wie der Arbeitsschritt. Man kann sie direkt aufrufen oder einfach sagen, was man will ("richte AutoML ein", "trainiere", "wie läuft es?"): Claude wählt den passenden Skill selbst.
+
+| Schritt | Skill | Was passiert |
+|---|---|---|
+| 1 | `/agentic-automl:einrichten` | Daten finden (CSV oder Datenbank), installieren, Umgebung prüfen, Zielspalte erfragen, `automl.config.json` schreiben |
+| 2 | `/agentic-automl:trainieren` | Training im Hintergrund starten, Ergebnis und KPIs zusammenfassen, `predictions.csv` |
+| – | `/agentic-automl:fortschritt` | Zeigt, wie weit der Lauf ist, und erklärt Warnungen |
+| – | `/agentic-automl:korrigieren` | Eingriff in den laufenden Lauf: Spalte weglassen, Modell überspringen, stoppen |
+| 3 | `/agentic-automl:verbessern` | Bessere Modell-Einstellungen suchen (Optuna, festes Zeitbudget) |
+| 4 | `/agentic-automl:vergleichen` | Alle Läufe in einer Tabelle vergleichen, Test auf Beispieldatensätzen |
+
+Ein vollständiger Durchlauf in einer frischen Umgebung mit Beispieldaten ist im übergeordneten Ordner unter `automl-testumgebung/README.md` beschrieben.
 
 **Feedback-Kanal:** Die Pipeline liest `feedback.jsonl` vor jedem Modell. Jede Rückmeldung wird protokolliert und zählt als menschlicher Eingriff. Automatische Warnungen: `id_like_feature`, `leakage_suspect` (Macro-F1 > 0,98), `below_dummy`, `stopped_by_user`.
 
@@ -161,7 +165,7 @@ automl/
   report.py         KPI-Sammlung
   common/           autofeat, models, validation, rules, metrics, monitor, llm
   experiments/      frühere Ansätze: Baselines, Agent-Loop, Rollen-Agenten, Ablation
-skills/             Plugin-Skills
+skills/             Plugin-Skills (einrichten, trainieren, fortschritt, korrigieren, verbessern, vergleichen)
 configs/            Konfigurationen für Case 3
 tests/              10 Tests (Struktur, Format, Determinismus, Leakage, Feedback, generischer Datensatz)
 ui/                 Lovable-Prompt, Datenvertrag, Beispieldaten

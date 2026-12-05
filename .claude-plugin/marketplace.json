@@ -1,5 +1,5 @@
 {
   "name": "agentic-automl",
   "owner": {"name": "carl-pla"},
-  "plugins": [{"name": "agentic-automl", "source": "./", "description": "Agentische AutoML-Pipeline für tabulare Daten mit Setup-, Run-, Status-, Feedback- und Tune-Skills"}]
+  "plugins": [{"name": "agentic-automl", "source": "./", "description": "Agentische AutoML-Pipeline für tabulare Daten mit den Skills einrichten, trainieren, fortschritt, korrigieren, verbessern, vergleichen"}]
 }

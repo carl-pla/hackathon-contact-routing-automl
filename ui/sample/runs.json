@@ -4585,32 +4585,32 @@
   ],
   "skills": [
     {
-      "name": "setup",
+      "name": "einrichten",
       "command": "automl doctor && automl init",
       "description": "Umgebung pr\u00fcfen, Konfiguration erzeugen"
     },
     {
-      "name": "run",
+      "name": "trainieren",
       "command": "automl run",
       "description": "Pipeline ausf\u00fchren"
     },
     {
-      "name": "status",
+      "name": "fortschritt",
       "command": "automl status",
       "description": "Live-Stand eines Laufs"
     },
     {
-      "name": "feedback",
+      "name": "korrigieren",
       "command": "automl feedback",
       "description": "R\u00fcckmeldung an laufende Pipeline"
     },
     {
-      "name": "compare",
+      "name": "vergleichen",
       "command": "automl compare",
       "description": "KPI-Vergleich"
     },
     {
-      "name": "tune",
+      "name": "verbessern",
       "command": "automl tune",
       "description": "Optuna-Tuning mit Budget"
     }
