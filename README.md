@@ -33,11 +33,11 @@ Alle Werte sind Out-of-Fold-Schätzungen auf `train.csv` (5 Folds, Seed 42). Die
 | Validierung | Dummy | DecisionTree (Brief-Baseline) | LightGBM | XGBoost | Blend |
 |---|---|---|---|---|---|
 | Zufällig stratifiziert (zu optimistisch) | 0.050 | 0.925 | 0.966 | 0.963 | 0.965 |
-| **Matched, w = 0,60 (realistisch)** | 0.050 | – | 0.931 | **0.939** | 0.934 |
+| **Matched, w = 0,60 (realistisch)** | 0.050 | 0.887 | 0.931 | **0.939** | 0.934 |
 | SKU-Schlüssel-Gruppen | 0.050 | 0.839 | 0.901 | 0.901 | 0.907 |
 | Wave-Gruppen (zu pessimistisch) | 0.050 | 0.497 | 0.563 | 0.581 | 0.585 |
 
-Die Matched-Zeile enthält die Gruppen-Aggregate, die anderen Zeilen nicht. LightGBM lief in dieser Zeile mit Gewichtsexponent 0,25. Mit dem Standard 0,5 und Aggregaten erreichte LightGBM in der Ablation 0.936, deshalb nutzt `configs/case3_final.json` wieder den Standard. Der DecisionTree-Wert für Matched mit w = 0,60 fehlt: Der damalige Lauf hat versehentlich den Cache von w = 0,45 wiederverwendet (siehe unten).
+Die Matched-Zeile enthält die Gruppen-Aggregate, die anderen Zeilen nicht. LightGBM lief in dieser Zeile mit Gewichtsexponent 0,25. Mit dem Standard 0,5 und Aggregaten erreichte LightGBM in der Ablation 0.936, deshalb nutzt `configs/case3_final.json` wieder den Standard.
 
 **Wahrscheinlicher Testbereich: Macro-F1 ≈ 0.91–0.94.** Bestes Modell: XGBoost mit Gruppen-Aggregaten, Laufzeit ~5 min auf einem Laptop (8 Kerne), 0 LLM-Tokens.
 
@@ -164,7 +164,8 @@ ui/                 Lovable-Prompt, Datenvertrag, Beispieldaten
 
 ## Bekannte Grenzen und gefundene Fehler
 
-- **Cache-Fehler (behoben):** Der OOF-Cache kannte `matched_w` nicht, ein Lauf mit w = 0,60 hat Ergebnisse von w = 0,45 wiederverwendet. Der Cache-Schlüssel enthält jetzt einen Hash der Fold-Zuordnung.
+- **Cache-Fehler (behoben):** Der OOF-Cache kannte `matched_w` nicht, zwei Läufe mit w = 0,60 haben Ergebnisse von w = 0,45 wiederverwendet. Der Cache-Schlüssel enthält jetzt einen Hash der Fold-Zuordnung, die beiden Läufe wurden entfernt und die Baseline frisch berechnet (0.887 statt fälschlich 0.901).
+- **Baseline-Vergleich:** `/api/summary` vergleicht jeden Lauf nur mit der DecisionTree-Baseline desselben Datensatzes und desselben Validierungsschemas (`baselines`, `baseline_dtree_macro_f1`, `delta_vs_dtree` je Zeile). Fehlt die Baseline für ein Schema, ist `beats_dtree_baseline` `null`.
 - **Kalibrierung:** `matched` kalibriert w auf den fünf Schlüsseln mit der größten Abweichung. Diese Schlüssel sind oft fast identisch. Für Case 3 wurde w = 0,60 deshalb manuell gegen unabhängige Schlüssel geprüft und in `configs/case3_final.json` als `matched_w` gesetzt.
 - **LLM-Zugang:** ohne API-Key über `claude -p` mit minimalem Kontext (~600 statt ~82.000 Tokens Overhead pro Aufruf).
 - Die Rollen-Agenten (`experiments/agent_roles.py`) sind geschrieben, aber noch nicht als Lauf gemessen.

@@ -43,6 +43,7 @@ def _model(s):
     """Modellname für Tabellen: altes Feld `model` oder Modelle + Validierungsschema der neuen Pipeline."""
     c = s.get("config", {})
     if c.get("model"): return c["model"]
+    if s["approach"] == "pipeline" and not c.get("models"): return "hgb (v1)"
     if c.get("models"): return "+".join(c["models"]) + f" [{c.get('cv', 'stratified')}{'+sku' if c.get('cv_group_cols') else ''}]"
     return None
 
@@ -77,27 +78,55 @@ def leaderboard():
     return sorted(best.values(), key=lambda r: r["score"]["macro_f1"], reverse=True)
 
 
+def _scheme(s):
+    """Validierungsschema eines Laufs. Ältere Ansätze nutzten StratifiedGroupKFold auf der Wave = "group"."""
+    c = s.get("config", {}); cv = str(c.get("cv", "stratified"))
+    if "cv" not in c and c.get("group"): return "group"          # erste Pipeline-Version: Gruppen-CV über die Wave
+    if cv.startswith("matched w="): return f"matched(w={cv.split('=')[1]})"
+    if "Group" in cv: return "group"
+    if cv == "group": return "group+sku" if c.get("cv_group_cols") else "group"
+    if cv == "matched": return f"matched(w={c['matched_w']})" if c.get("matched_w") else "matched(auto)"
+    return cv
+
+
+def _dataset(s):
+    t = s.get("config", {}).get("train")
+    return Path(t).stem if t else "train"   # ältere Ansätze: Case-3-train.csv
+
+
+def _is_dtree(s):
+    c = s.get("config", {})
+    return s["approach"] == "baseline_dtree20" or c.get("model") == "dtree20" or c.get("models") == ["dtree"]
+
+
 @app.get("/api/summary")
 def summary():
-    """Flache, stabile Tabelle fürs Frontend: je Approach+Modell der beste CV-Block (nach Macro-F1)."""
-    base = 0.0
-    rows = {}
+    """Flache, stabile Tabelle fürs Frontend: je Datensatz+Schema+Approach+Modell der beste CV-Block (nach Macro-F1).
+    Die DecisionTree-Baseline wird je Datensatz UND Validierungsschema verglichen, nie schemaübergreifend."""
+    rows, bases = {}, {}
     for s in sorted(_summaries(), key=lambda s: s["run_id"]):
         blocks = {k: v for k, v in s["metrics"].items() if k.startswith("cv") and isinstance(v, dict) and "macro_f1" in v}
         if not blocks: continue
         name, m = max(blocks.items(), key=lambda kv: kv[1]["macro_f1"])
-        if s["approach"] == "baseline_dtree20": base = m["macro_f1"]
-        rows[(s["approach"], _model(s))] = {
+        key = (_dataset(s), _scheme(s))
+        if _is_dtree(s): bases[key] = m["macro_f1"]
+        rows[(*key, s["approach"], _model(s))] = {
             "approach": s["approach"], "model": _model(s), "run_id": s["run_id"], "metric_block": name,
+            "dataset": key[0], "cv_scheme": key[1],
             "macro_f1": m["macro_f1"], "balanced_accuracy": m["balanced_accuracy"], "weighted_f1": m["weighted_f1"],
             "accuracy": m["accuracy"], "runtime_s": s["total_runtime_s"],
             "tokens": s["llm"]["input_tokens"] + s["llm"]["output_tokens"], "cost_usd": s["llm"]["cost_usd"],
+            "warnings": len(s.get("warnings", [])),
             "has_predictions": (RUNS / s["approach"] / s["run_id"] / "predictions.csv").exists()}
     out = sorted(rows.values(), key=lambda r: r["macro_f1"], reverse=True)
     for r in out:
-        r["beats_dtree_baseline"] = r["macro_f1"] > base
+        b = bases.get((r["dataset"], r["cv_scheme"]))
+        r["baseline_dtree_macro_f1"] = b                      # None = für dieses Schema keine Baseline gemessen
+        r["beats_dtree_baseline"] = None if b is None else r["macro_f1"] > b
+        r["delta_vs_dtree"] = None if b is None else round(r["macro_f1"] - b, 6)
         r["macro_f1_per_second"] = round(r["macro_f1"] / max(r["runtime_s"], 1e-9), 5)
-    return {"baseline_dtree_macro_f1": base, "rows": out}
+    bl = [{"dataset": d, "cv_scheme": sc, "dtree_macro_f1": v} for (d, sc), v in sorted(bases.items())]
+    return {"baselines": bl, "baseline_dtree_macro_f1": bases.get(("train", "group")), "rows": out}
 
 
 @app.get("/api/runs/{approach}/{run_id}")

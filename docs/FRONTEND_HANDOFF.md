@@ -22,12 +22,12 @@ Wenn das Backend mit `API_KEY` gestartet wurde, senden alle Aufrufe außer `/hea
 |---|---|---|
 | GET | `/health` | Lebenszeichen |
 | GET | `/api/runs` | Alle Läufe (Approach, run_id, Metriken, Laufzeit, Tokens, Kosten), neueste zuerst |
-| GET | `/api/summary` | **Empfohlen fürs Dashboard:** flache Tabelle mit stabilen Feldern (`macro_f1`, `balanced_accuracy`, `weighted_f1`, `accuracy`, `runtime_s`, `tokens`, `cost_usd`, `macro_f1_per_second`, `beats_dtree_baseline`, `has_predictions`) plus `baseline_dtree_macro_f1` |
+| GET | `/api/summary` | **Empfohlen fürs Dashboard:** flache Tabelle mit stabilen Feldern (`macro_f1`, `balanced_accuracy`, `weighted_f1`, `accuracy`, `runtime_s`, `tokens`, `cost_usd`, `macro_f1_per_second`, `beats_dtree_baseline`, `has_predictions`) plus je Zeile `dataset`, `cv_scheme`, `baseline_dtree_macro_f1`, `delta_vs_dtree`, `warnings`; oben `baselines` (DecisionTree je Datensatz und Validierungsschema). `beats_dtree_baseline` vergleicht nur innerhalb desselben Schemas und ist `null`, wenn dort keine Baseline gemessen wurde |
 | GET | `/api/leaderboard` | Bester/neuester Lauf je Approach+Modell, sortiert nach Macro-F1 |
 | GET | `/api/runs/{approach}/{run_id}` | Detail inkl. `per_class` (Objekt) und `per_class_list` (Array `[{contact,precision,recall,f1,support}]`, direkt für Charts) und Pipeline-Steps |
 | GET | `/api/runs/{approach}/{run_id}/events` | Roh-Events für Timeline/Step-Dauer/LLM-Calls |
 | GET | `/api/runs/{approach}/{run_id}/predictions` | Download `predictions.csv` (`row_id,contact`) |
-| POST | `/api/pipeline/run?approach=B_catnative` | Startet einen Lauf im Hintergrund, liefert `{id,status}` |
+| POST | `/api/pipeline/run?approach=pipeline` | Startet einen Lauf im Hintergrund (`pipeline` = empfohlene Konfiguration, außerdem `baselines`, `A_deterministic`, `B_catnative`), liefert `{id,status}` |
 | GET | `/api/pipeline/jobs/{id}` | Status: `queued` / `running` / `done` / `failed` |
 
 Erlaubte `approach`-Werte für POST: `baselines`, `A_deterministic`, `B_catnative`.
