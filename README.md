@@ -2,6 +2,11 @@
 
 Kostenbewusste agentische AutoML-Pipeline für **tabulare Klassifikation**. Entstanden für den Capgemini-Hackathon Case 3 (*Retail Replenishment Contact Routing*, 16 Klassen, stark unbalanciert), aber datensatz-agnostisch gebaut und auf weiteren Datensätzen getestet.
 
+> ### Aktueller realistischer Score: **Macro-F1 0.939**
+> XGBoost mit Gruppen-Aggregaten, gemessen mit der Validierung, die den echten Test nachbildet (`matched`, w = 0,60). DecisionTree-Baseline unter denselben Bedingungen: 0.887.
+> Erwarteter Testwert: **0.91–0.94**. Der echte Testscore liegt nur bei der Jury (Test-Labels sind nicht verfügbar).
+> **Die 0.966 weiter unten ist kein realer Score**, sondern das Ergebnis einer zufälligen Kreuzvalidierung, die für diesen Datensatz zu optimistisch ist.
+
 **Leitidee:** Alles, was deterministisch geht, läuft in Python (0 LLM-Tokens). Ein LLM-Agent wird nur für Entscheidungen eingesetzt (Konfiguration, Review) und jeder Aufruf wird mit Tokens und Kosten protokolliert.
 
 ## Workflow
@@ -30,12 +35,12 @@ Primär **Macro-F1**, sekundär **Balanced Accuracy**, diagnostisch Weighted-F1 
 
 Alle Werte sind Out-of-Fold-Schätzungen auf `train.csv` (5 Folds, Seed 42). Die Test-Labels sind nicht verfügbar, **kein Wert ist ein echter Testscore**.
 
-| Validierung | Dummy | DecisionTree (Brief-Baseline) | LightGBM | XGBoost | Blend |
-|---|---|---|---|---|---|
-| Zufällig stratifiziert (zu optimistisch) | 0.050 | 0.925 | 0.966 | 0.963 | 0.965 |
-| **Matched, w = 0,60 (realistisch)** | 0.050 | 0.887 | 0.931 | **0.939** | 0.934 |
-| SKU-Schlüssel-Gruppen | 0.050 | 0.839 | 0.901 | 0.901 | 0.907 |
-| Wave-Gruppen (zu pessimistisch) | 0.050 | 0.497 | 0.563 | 0.581 | 0.585 |
+| Validierung | Gilt als | Dummy | DecisionTree (Brief-Baseline) | LightGBM | XGBoost | Blend |
+|---|---|---|---|---|---|---|
+| **Matched, w = 0,60** | **realistisch, maßgeblich** | 0.050 | 0.887 | 0.931 | **0.939** | 0.934 |
+| SKU-Schlüssel-Gruppen | streng | 0.050 | 0.839 | 0.901 | 0.901 | 0.907 |
+| Zufällig stratifiziert | zu optimistisch, nicht verwenden | 0.050 | 0.925 | 0.966 | 0.963 | 0.965 |
+| Wave-Gruppen | zu pessimistisch, nicht verwenden | 0.050 | 0.497 | 0.563 | 0.581 | 0.585 |
 
 Die Matched-Zeile enthält die Gruppen-Aggregate, die anderen Zeilen nicht. LightGBM lief in dieser Zeile mit Gewichtsexponent 0,25. Mit dem Standard 0,5 und Aggregaten erreichte LightGBM in der Ablation 0.936, deshalb nutzt `configs/case3_final.json` wieder den Standard.
 
