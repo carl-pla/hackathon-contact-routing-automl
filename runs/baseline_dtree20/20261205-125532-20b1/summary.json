@@ -1,0 +1,49 @@
+{
+  "approach": "baseline_dtree20",
+  "run_id": "20261205-125532-20b1",
+  "config": {
+    "model": "dtree20",
+    "cv": "StratifiedGroupKFold5",
+    "seed": 42
+  },
+  "total_runtime_s": 3.02,
+  "llm": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_tokens": 0,
+    "cost_usd": 0.0
+  },
+  "human_interventions": 0,
+  "metrics": {
+    "cv": {
+      "macro_f1": 0.500696,
+      "balanced_accuracy": 0.562776,
+      "weighted_f1": 0.821396,
+      "accuracy": 0.820149
+    }
+  },
+  "steps": [
+    {
+      "name": "load",
+      "status": "ok",
+      "duration_s": 0.029,
+      "cpu_s": 0.029,
+      "rss_mb": 444.7
+    },
+    {
+      "name": "features",
+      "status": "ok",
+      "duration_s": 0.036,
+      "cpu_s": 0.036,
+      "rss_mb": 448.0
+    },
+    {
+      "name": "cv_train_predict",
+      "status": "ok",
+      "duration_s": 2.556,
+      "cpu_s": 2.552,
+      "rss_mb": 464.9
+    }
+  ]
+}

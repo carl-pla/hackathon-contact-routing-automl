@@ -1,0 +1,49 @@
+{
+  "approach": "baseline_dummy",
+  "run_id": "20261205-125509-42d7",
+  "config": {
+    "model": "dummy",
+    "cv": "StratifiedGroupKFold5",
+    "seed": 42
+  },
+  "total_runtime_s": 1.6,
+  "llm": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_tokens": 0,
+    "cost_usd": 0.0
+  },
+  "human_interventions": 0,
+  "metrics": {
+    "cv": {
+      "macro_f1": 0.050046,
+      "balanced_accuracy": 0.0625,
+      "weighted_f1": 0.534633,
+      "accuracy": 0.667681
+    }
+  },
+  "steps": [
+    {
+      "name": "load",
+      "status": "ok",
+      "duration_s": 0.056,
+      "cpu_s": 0.038,
+      "rss_mb": 321.5
+    },
+    {
+      "name": "features",
+      "status": "ok",
+      "duration_s": 0.057,
+      "cpu_s": 0.043,
+      "rss_mb": 345.9
+    },
+    {
+      "name": "cv_train_predict",
+      "status": "ok",
+      "duration_s": 0.33,
+      "cpu_s": 0.32,
+      "rss_mb": 463.6
+    }
+  ]
+}

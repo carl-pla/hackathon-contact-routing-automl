@@ -1,0 +1,130 @@
+{
+  "approach": "A2_ensemble",
+  "run_id": "20261205-130759-738c",
+  "config": {
+    "model": "hgb+cat+et blend + class weights",
+    "cv": "StratifiedGroupKFold5",
+    "seed": 42
+  },
+  "total_runtime_s": 398.49,
+  "llm": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_tokens": 0,
+    "cost_usd": 0.0
+  },
+  "human_interventions": 0,
+  "metrics": {
+    "cv_hgb": {
+      "macro_f1": 0.555924,
+      "balanced_accuracy": 0.575147,
+      "weighted_f1": 0.845072,
+      "accuracy": 0.846299
+    },
+    "cv_cat": {
+      "macro_f1": 0.567704,
+      "balanced_accuracy": 0.621105,
+      "weighted_f1": 0.863342,
+      "accuracy": 0.866439
+    },
+    "cv_et": {
+      "macro_f1": 0.550952,
+      "balanced_accuracy": 0.564601,
+      "weighted_f1": 0.811992,
+      "accuracy": 0.822257
+    },
+    "cv_blend_hgb+cat": {
+      "macro_f1": 0.568523,
+      "balanced_accuracy": 0.596306,
+      "weighted_f1": 0.846826,
+      "accuracy": 0.848079
+    },
+    "cv_blend_all3": {
+      "macro_f1": 0.57763,
+      "balanced_accuracy": 0.59856,
+      "weighted_f1": 0.870026,
+      "accuracy": 0.875072
+    },
+    "cv_blend_cat+et": {
+      "macro_f1": 0.574296,
+      "balanced_accuracy": 0.610771,
+      "weighted_f1": 0.860084,
+      "accuracy": 0.866673
+    },
+    "cv": {
+      "macro_f1": 0.568523,
+      "balanced_accuracy": 0.596306,
+      "weighted_f1": 0.846826,
+      "accuracy": 0.848079
+    }
+  },
+  "steps": [
+    {
+      "name": "load",
+      "status": "ok",
+      "duration_s": 0.056,
+      "cpu_s": 0.04,
+      "rss_mb": 330.2
+    },
+    {
+      "name": "features",
+      "status": "ok",
+      "duration_s": 0.077,
+      "cpu_s": 0.06,
+      "rss_mb": 357.0
+    },
+    {
+      "name": "cv_hgb",
+      "status": "ok",
+      "duration_s": 99.16,
+      "cpu_s": 465.918,
+      "rss_mb": 262.4
+    },
+    {
+      "name": "cv_cat",
+      "status": "ok",
+      "duration_s": 161.778,
+      "cpu_s": 787.48,
+      "rss_mb": 275.7
+    },
+    {
+      "name": "cv_et",
+      "status": "ok",
+      "duration_s": 17.07,
+      "cpu_s": 100.351,
+      "rss_mb": 851.5
+    },
+    {
+      "name": "blend_and_weights",
+      "status": "ok",
+      "duration_s": 10.883,
+      "cpu_s": 10.668,
+      "rss_mb": 99.5
+    },
+    {
+      "name": "fit_full_predict",
+      "status": "ok",
+      "duration_s": 107.441,
+      "cpu_s": 482.58,
+      "rss_mb": 295.1
+    }
+  ],
+  "predictions": "automl/runs/A2_ensemble/20261205-130759-738c/predictions.csv",
+  "nested": {
+    "hgb+cat": {
+      "heldout_raw": 0.6622,
+      "heldout_weighted": 0.6318
+    },
+    "all3": {
+      "heldout_raw": 0.6738,
+      "heldout_weighted": 0.6204
+    },
+    "cat+et": {
+      "heldout_raw": 0.6333,
+      "heldout_weighted": 0.6128
+    }
+  },
+  "best_blend": "hgb+cat",
+  "weights_used": false
+}
