@@ -26,9 +26,14 @@ def ckey(cfg, n, kind, dropped, fold_sig=""):
 def make_folds(cfg, X, y, g, tr_df, mon=None, te_df=None):
     seed, n = cfg["seed"], cfg["folds"]
     if cfg["cv"] == "matched":
-        if te_df is None: raise ValueError("cv=matched braucht eine Test-Datei (nur Features) zur Kalibrierung")
         excl = [c for c in (cfg.get("id_cols") or [])] + [cfg["target"]]
-        keys = validation.find_key(tr_df, te_df, exclude=excl); cal = validation.calibrate(tr_df, te_df, y, keys)
+        keys = validation.find_key(tr_df, te_df, exclude=excl) if te_df is not None else []
+        if not keys or keys[0]["gap"] < 0.05:   # Test verhält sich wie ein Zufallssplit (oder keine Test-Datei): stratified ist dann richtig
+            msg = "keine Test-Datei" if te_df is None else "Test weicht auf keinem Schlüssel von einem Zufallssplit ab"
+            print(f"[INFO] matched -> stratified ({msg})", flush=True)
+            if mon: mon._emit({"type": "validation_fallback", "from": "matched", "to": "stratified", "reason": msg})
+            return make_folds({**cfg, "cv": "stratified"}, X, y, g, tr_df, mon, te_df)
+        cal = validation.calibrate(tr_df, te_df, y, keys)
         if mon: mon._emit({"type": "validation_matched", "key": cal["key"], "w": cal["w"], "calibration_error": cal["err"], "probe_keys": cal["probe_keys"],
                            "test_overlap": [round(k["test_overlap"], 3) for k in keys[:5]], "random_overlap": [round(k["random_overlap"], 3) for k in keys[:5]]})
         return validation.matched_folds(tr_df, y, cal["key"], cfg.get("matched_w") or cal["w"], n, seed)

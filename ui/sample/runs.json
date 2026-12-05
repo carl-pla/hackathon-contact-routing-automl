@@ -1,5 +1,5 @@
 {
-  "generated": 1796489167.020031,
+  "generated": 1796492683.3863099,
   "runs": [
     {
       "run": "A2_ensemble/20261205-130759-738c",
@@ -4585,34 +4585,25 @@
   ],
   "skills": [
     {
-      "name": "einrichten",
-      "command": "automl doctor && automl init",
-      "description": "Umgebung pr\u00fcfen, Konfiguration erzeugen"
+      "step": 1,
+      "name": "1-setup",
+      "say": "Richte system1dev f\u00fcr meine CSV ein",
+      "command": "automl doctor && automl init --train <datei.csv>",
+      "description": "Installieren, Rechner pr\u00fcfen, Zielspalte/Test-Datei/ID erkennen"
     },
     {
-      "name": "trainieren",
-      "command": "automl run",
-      "description": "Pipeline ausf\u00fchren"
+      "step": 2,
+      "name": "2-train",
+      "say": "Starte das Training",
+      "command": "automl run  |  automl status  |  automl feedback --drop-feature X / --skip-model xgb / --stop",
+      "description": "Training im Hintergrund, Live-Stand und Feedback"
     },
     {
-      "name": "fortschritt",
-      "command": "automl status",
-      "description": "Live-Stand eines Laufs"
-    },
-    {
-      "name": "korrigieren",
-      "command": "automl feedback",
-      "description": "R\u00fcckmeldung an laufende Pipeline"
-    },
-    {
-      "name": "vergleichen",
-      "command": "automl compare",
-      "description": "KPI-Vergleich"
-    },
-    {
-      "name": "verbessern",
-      "command": "automl tune",
-      "description": "Optuna-Tuning mit Budget"
+      "step": 3,
+      "name": "3-evaluate",
+      "say": "Zeig die Ergebnisse",
+      "command": "automl compare  |  automl tune xgb  |  automl demo  |  automl export-ui",
+      "description": "KPIs, Baseline-Vergleich, Vorhersagen, optional Tuning"
     }
   ]
 }

@@ -1,13 +1,76 @@
-# agentic-automl
+# system1dev
 
-Kostenbewusste agentische AutoML-Pipeline für **tabulare Klassifikation**. Entstanden für den Capgemini-Hackathon Case 3 (*Retail Replenishment Contact Routing*, 16 Klassen, stark unbalanciert), aber datensatz-agnostisch gebaut und auf weiteren Datensätzen getestet.
+**1 Plugin, 2 Wege, 3 Skills.** AutoML für Tabellen: CSV rein, trainiertes Modell und Vorhersagen raus. Ohne Programmieren, auf dem eigenen Laptop, ohne LLM-Kosten im Kern.
 
-> ### Aktueller realistischer Score: **Macro-F1 0.940**
-> XGBoost mit Subsampling und Gruppen-Aggregaten, gemessen mit der Validierung, die den echten Test nachbildet (`matched`, w = 0,60). DecisionTree-Baseline unter denselben Bedingungen: 0.887.
-> Erwarteter Testwert: **0.91–0.94**. Der echte Testscore liegt nur bei der Jury (Test-Labels sind nicht verfügbar).
-> **Die 0.966 weiter unten ist kein realer Score**, sondern das Ergebnis einer zufälligen Kreuzvalidierung, die für diesen Datensatz zu optimistisch ist.
+Entstanden für den Capgemini-Hackathon Case 3 (*Retail Replenishment Contact Routing*, 16 Klassen, stark unbalanciert), aber für jede CSV mit einer Zielspalte gebaut.
 
-**Leitidee:** Alles, was deterministisch geht, läuft in Python (0 LLM-Tokens). Ein LLM-Agent wird nur für Entscheidungen eingesetzt (Konfiguration, Review) und jeder Aufruf wird mit Tokens und Kosten protokolliert.
+> ### Ergebnis Case 3: **Macro-F1 0.940**
+> XGBoost, gemessen mit einer Validierung, die den echten Test nachbildet. Die Baseline aus dem Brief (DecisionTree) schafft unter denselben Bedingungen 0.887.
+> Erwarteter Testwert: **0.91–0.94**. Den echten Testscore kennt nur die Jury.
+
+## 3 Skills: die Schritte der Reihe nach
+
+| Schritt | Skill | Du sagst | Was passiert | Dauer |
+|---|---|---|---|---|
+| **1** | `1-setup` | „Richte system1dev für meine CSV ein“ | Installiert das Werkzeug, prüft den Rechner, erkennt Zielspalte, Test-Datei und ID selbst | 1–3 min (einmalig) |
+| **2** | `2-train` | „Starte das Training“ | Trainiert im Hintergrund. Währenddessen: „Wie weit ist es?“, „Lass Spalte X weg“, „Stopp“ | ~1–5 min |
+| **3** | `3-evaluate` | „Zeig die Ergebnisse“ | KPIs als Tabelle, Vergleich mit der Baseline, Pfad zur Vorhersage-Datei | Sekunden |
+
+Nach jedem Schritt sagt dir das Plugin genau, was du als Nächstes eingibst.
+
+## 2 Wege
+
+### Weg A: im Chat mit Claude Code (VS Code oder Terminal)
+
+1. Plugin installieren, in Claude Code eingeben:
+   ```text
+   /plugin marketplace add carl-pla/hackathon-contact-routing-automl
+   /plugin install system1dev@system1dev
+   ```
+   Ab Claude Code 2.1.275 geht es in einem Schritt: `/plugin install system1dev --marketplace carl-pla/hackathon-contact-routing-automl`
+2. Claude Code neu starten.
+3. In den Ordner mit deiner CSV wechseln und sagen: **„Richte system1dev für meine CSV ein“**. Ab da führt dich das Plugin durch Schritt 1, 2 und 3.
+
+### Weg B: direkt im Terminal (ohne Claude)
+
+```bash
+uv tool install "git+https://github.com/carl-pla/hackathon-contact-routing-automl"   # einmalig
+automl init --train train.csv    # Schritt 1: erkennt Zielspalte, Test-Datei, ID selbst
+automl run                       # Schritt 2: trainieren (automl status / automl feedback währenddessen)
+automl compare                   # Schritt 3: KPIs ansehen
+```
+Statt `automl` geht auch `system1dev`. Kein `uv`? macOS: `brew install uv`. Auf macOS braucht LightGBM/XGBoost außerdem `brew install libomp` (`automl doctor` sagt dir, ob es fehlt).
+
+## KPIs
+
+Laut Problem Brief, in dieser Reihenfolge:
+
+| KPI | Rolle | Case 3: unser Modell | DecisionTree-Baseline | Dummy-Baseline |
+|---|---|---|---|---|
+| **Macro-F1** | **Hauptmetrik** | **0.940** | 0.887 | 0.050 |
+| Balanced Accuracy | sekundär | 0.940 | 0.891 | 0.063 |
+| Weighted-F1 | diagnostisch | 0.994 | 0.981 | ≈ 0.53 |
+| Accuracy | diagnostisch | 0.994 | 0.981 | ≈ 0.67 |
+| Laufzeit | Effizienz | 237 s | 56 s | < 10 s |
+| LLM-Tokens / Kosten | Effizienz | 0 / 0 $ | 0 | 0 |
+| Menschliche Eingriffe | Autonomie | 0 | 0 | 0 |
+
+Alle Werte mit derselben Validierung (`matched`, w = 0,60), Out-of-Fold auf `train.csv`. Accuracy und Weighted-F1 sind bei dieser Klassenverteilung wenig aussagekräftig: Schon „immer die häufigste Klasse“ trifft 67 %. Deshalb zählt Macro-F1.
+
+## Specs
+
+| | |
+|---|---|
+| Daten | CSV mit einer Zielspalte (Klassifikation, binär oder mehrere Klassen), optional Test-CSV ohne Zielspalte. Datenbank (SQLite, Postgres, MySQL) oder Parquet: Schritt 1 exportiert sie nur lesend nach CSV |
+| Rechner | Laptop reicht: Python ≥ 3.10, macOS oder Linux, getestet mit 8 Kernen und 8 GB RAM, keine GPU |
+| Modelle | LightGBM und XGBoost (mit Subsampling); das bessere oder die Mischung wird automatisch gewählt |
+| Features | automatisch: Datumsabstände, Fehlwert-Flags, Gruppen-Zählungen, Kategorien |
+| Validierung | `matched` (bildet den Test nach, wenn eine Test-CSV da ist), sonst `stratified`; optional `group` |
+| Laufzeit Training | 178–569 Zeilen: ~7 s · einige Tausend Zeilen: ~1 min · 64.000 Zeilen, 16 Klassen: ~4 min |
+| Laufzeit Vorhersage | 16.000 Zeilen in 0,1 s (plus ~4 s Features), finales Training 14 s |
+| Ergebnis | `runs/pipeline/<run_id>/predictions.csv` plus `summary.json` (alle KPIs) und `events.jsonl` (jeder Schritt) |
+| LLM | nicht nötig; der Kern verbraucht 0 Tokens. Im Chat (Weg A) nur die Unterhaltung mit Claude |
+| Überwachung | jeder Schritt mit Dauer, CPU, RAM, Warnungen (`id_like_feature`, `leakage_suspect`, `below_dummy`), Feedback; MLflow optional |
 
 ## Workflow
 
@@ -27,11 +90,9 @@ flowchart LR
 
 Jeder Schritt schreibt in `runs/<ansatz>/<run_id>/events.jsonl` (Dauer, CPU, RAM, Shapes, Warnungen, Feedback, LLM-Aufrufe) und am Ende `summary.json`. MLflow (SQLite, `mlflow.db`) läuft parallel mit.
 
-## KPIs (laut Problem Brief)
+## Details Case 3
 
-Primär **Macro-F1**, sekundär **Balanced Accuracy**, diagnostisch Weighted-F1 und Accuracy; Effizienz: Laufzeit, Token-Kosten, Autonomie (menschliche Eingriffe).
-
-### Case 3: Ergebnisse nach Validierungsschema
+### Ergebnisse nach Validierungsschema
 
 Alle Werte sind Out-of-Fold-Schätzungen auf `train.csv` (5 Folds, Seed 42). Die Test-Labels sind nicht verfügbar, **kein Wert ist ein echter Testscore**.
 
@@ -44,7 +105,7 @@ Alle Werte sind Out-of-Fold-Schätzungen auf `train.csv` (5 Folds, Seed 42). Die
 
 Die Matched-Zeile enthält die Gruppen-Aggregate, die anderen Zeilen nicht. LightGBM lief in dieser Zeile mit Gewichtsexponent 0,25. Mit dem Standard 0,5 und Aggregaten erreichte LightGBM in der Ablation 0.936, deshalb nutzt `configs/case3_final.json` wieder den Standard.
 
-**Wahrscheinlicher Testbereich: Macro-F1 ≈ 0.91–0.94.** Bestes Modell: XGBoost mit Gruppen-Aggregaten, Laufzeit ~5 min auf einem Laptop (8 Kerne), 0 LLM-Tokens.
+**Wahrscheinlicher Testbereich: Macro-F1 ≈ 0.91–0.94.** Bestes Modell: XGBoost mit Subsampling und Gruppen-Aggregaten (0.940 im finalen Lauf, Tabelle oben vor dem Subsampling), Laufzeit knapp 4 min auf einem Laptop (8 Kerne), 0 LLM-Tokens.
 
 ### Warum mehrere Validierungsschemata?
 
@@ -59,7 +120,7 @@ Die Spanne zwischen Zufalls-CV (0.97) und Wave-Gruppen-CV (0.58) ist für eine A
 
 | Ansatz | Macro-F1 (Schema) | LLM-Aufrufe | Tokens | Kosten (nominal) |
 |---|---|---|---|---|
-| Pipeline (deterministisch) | 0.939 (matched) | 0 | 0 | 0 $ |
+| Pipeline (deterministisch) | 0.940 (matched) | 0 | 0 | 0 $ |
 | Agent-Loop: Haiku tuned HGB-Parameter | 0.570 (wave) | 3 | 5.508 | 0,0013 $ |
 
 Der Agent-Loop brachte gegenüber festen Parametern nur ~+0.002 bei wenigen Tokens. Optuna-Tuning (LightGBM, 9 Trials) war auf den Bewertungs-Folds schlechter als die Defaults (0.9635 gegen 0.9657) und wird nicht verwendet.
@@ -85,44 +146,6 @@ Label-Rauschen ist kein Faktor: Nur 2 Gruppen identischer Feature-Zeilen (4 Zeil
 | Breast Cancer | binär, 30 numerische Features | 0.964 |
 | Wine | 3 Klassen | 0.967 |
 | Synthetisch | 4 Klassen unbalanciert, Datumsspalten, Missing, Kategorie | 0.709 |
-
-## Schnellstart
-
-```bash
-uv venv && uv pip install -e ".[dev]"        # macOS: brew install libomp (für LightGBM/XGBoost)
-automl doctor                                # Umgebung prüfen
-automl init --train data/train.csv --target contact --test data/test_features.csv --group assortment_wave_id
-automl run --cv matched                      # stratified | group | matched
-automl status                                # Live-Stand, Warnungen, Feedback
-automl feedback --drop-feature some_id "ist eine ID"     # während des Laufs
-automl compare                               # KPI-Tabelle aller Läufe
-automl demo                                  # Test auf 3 Beispieldatensätzen
-automl export-ui --out ui_export             # JSON für das Frontend
-```
-
-Für Case 3 liegen fertige Konfigurationen unter `configs/` (`case3_final.json` ist die empfohlene).
-
-## Als Claude-Code-Plugin (VS Code und Terminal)
-
-```text
-/plugin marketplace add carl-pla/hackathon-contact-routing-automl
-/plugin install agentic-automl@agentic-automl
-```
-
-Die Skills heißen wie der Arbeitsschritt. Man kann sie direkt aufrufen oder einfach sagen, was man will ("richte AutoML ein", "trainiere", "wie läuft es?"): Claude wählt den passenden Skill selbst.
-
-| Schritt | Skill | Was passiert |
-|---|---|---|
-| 1 | `/agentic-automl:einrichten` | Daten finden (CSV oder Datenbank), installieren, Umgebung prüfen, Zielspalte erfragen, `automl.config.json` schreiben |
-| 2 | `/agentic-automl:trainieren` | Training im Hintergrund starten, Ergebnis und KPIs zusammenfassen, `predictions.csv` |
-| – | `/agentic-automl:fortschritt` | Zeigt, wie weit der Lauf ist, und erklärt Warnungen |
-| – | `/agentic-automl:korrigieren` | Eingriff in den laufenden Lauf: Spalte weglassen, Modell überspringen, stoppen |
-| 3 | `/agentic-automl:verbessern` | Bessere Modell-Einstellungen suchen (Optuna, festes Zeitbudget) |
-| 4 | `/agentic-automl:vergleichen` | Alle Läufe in einer Tabelle vergleichen, Test auf Beispieldatensätzen |
-
-Ein vollständiger Durchlauf in einer frischen Umgebung mit Beispieldaten ist im übergeordneten Ordner unter `automl-testumgebung/README.md` beschrieben.
-
-**Feedback-Kanal:** Die Pipeline liest `feedback.jsonl` vor jedem Modell. Jede Rückmeldung wird protokolliert und zählt als menschlicher Eingriff. Automatische Warnungen: `id_like_feature`, `leakage_suspect` (Macro-F1 > 0,98), `below_dummy`, `stopped_by_user`.
 
 ## Frontend (Lovable)
 
@@ -159,13 +182,13 @@ uvicorn api.main:app --host 0.0.0.0 --port 8000
 api/                FastAPI für das Frontend (liest runs/, startet Läufe)
 docs/               Frontend-Handoff
 automl/
-  cli.py            Befehle (doctor, init, run, status, feedback, compare, tune, export-ui, demo)
+  cli.py            Befehle (doctor, init, run, status, feedback, compare, tune, export-ui, demo); auch als `system1dev` aufrufbar
   pipeline.py       deterministische Pipeline
   tune.py           Optuna mit getrennten Tuning- und Bewertungs-Folds
   report.py         KPI-Sammlung
   common/           autofeat, models, validation, rules, metrics, monitor, llm
   experiments/      frühere Ansätze: Baselines, Agent-Loop, Rollen-Agenten, Ablation
-skills/             Plugin-Skills (einrichten, trainieren, fortschritt, korrigieren, verbessern, vergleichen)
+skills/             3 Plugin-Skills: 1-setup, 2-train, 3-evaluate
 configs/            Konfigurationen für Case 3
 tests/              10 Tests (Struktur, Format, Determinismus, Leakage, Feedback, generischer Datensatz)
 ui/                 Lovable-Prompt, Datenvertrag, Beispieldaten
