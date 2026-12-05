@@ -31,7 +31,7 @@ def make_folds(cfg, X, y, g, tr_df, mon=None, te_df=None):
         if not keys or keys[0]["gap"] < 0.05:   # Test verhält sich wie ein Zufallssplit (oder keine Test-Datei): stratified ist dann richtig
             msg = "keine Test-Datei" if te_df is None else "Test weicht auf keinem Schlüssel von einem Zufallssplit ab"
             print(f"[INFO] matched -> stratified ({msg})", flush=True)
-            if mon: mon._emit({"type": "validation_fallback", "from": "matched", "to": "stratified", "reason": msg})
+            if mon: mon._emit({"type": "validation_fallback", "from": "matched", "to": "stratified", "reason": msg}); mon.cv_effective = "stratified"
             return make_folds({**cfg, "cv": "stratified"}, X, y, g, tr_df, mon, te_df)
         cal = validation.calibrate(tr_df, te_df, y, keys)
         if mon: mon._emit({"type": "validation_matched", "key": cal["key"], "w": cal["w"], "calibration_error": cal["err"], "probe_keys": cal["probe_keys"],
@@ -82,22 +82,35 @@ def run(cfg, mon=None):
     with mon.step("folds") as e:
         folds = make_folds(cfg, X, y, g, tr, mon, te)
         fsig = hashlib.sha1(b"".join(np.sort(b).astype(np.int64).tobytes() for _, b in folds)).hexdigest()[:12]; e["folds_sig"] = fsig   # Cache hängt an der echten Fold-Zuordnung
-    params = cfg.get("params") or {}; oof = {}
-    for n in cfg["models"]:
-        apply_feedback(mon, mon.poll_feedback(), state)
-        if state["stop"]: mon.warn("stopped_by_user", "Lauf auf Nutzerwunsch beendet"); break
-        if n in state["skip"]: continue
+    params = cfg.get("params") or {}; oof = {}; oof_drop = {}   # oof_drop: mit welchen weggelassenen Spalten jedes Modell bewertet wurde
+
+    def apply_drop():
+        nonlocal X, Xt
         if state["drop"]: X = X.drop(columns=[c for c in state["drop"] if c in X.columns]); Xt = Xt.drop(columns=[c for c in state["drop"] if c in Xt.columns]) if Xt is not None else None
-        with mon.step(f"cv_{n}") as e:
+
+    def cv_model(n, step_name):
+        with mon.step(step_name) as e:
             ck = ckey(cfg, n, "oof", state["drop"], fsig); e["cached"] = ck.exists()
             if ck.exists(): P = np.load(ck)
             else:
                 P = np.zeros((len(tr), k))
                 for a, b in folds: P[b] = models.fit_proba(n, params.get(n), X.iloc[a], y[a], X.iloc[b], k, cfg["seed"])
                 np.save(ck, P)
-            oof[n] = P
-        m_, per = metrics.score(y_raw, classes[P.argmax(1)]); mon.log_metrics(f"cv_{n}", m_, None)
+            oof[n] = P; oof_drop[n] = frozenset(state["drop"])
+        m_, _ = metrics.score(y_raw, classes[P.argmax(1)]); mon.log_metrics(f"cv_{n}", m_, None)
         sanity_checks(mon, X, y_raw, classes, n, m_["macro_f1"], cfg)
+
+    for n in cfg["models"]:
+        apply_feedback(mon, mon.poll_feedback(), state)
+        if state["stop"]: mon.warn("stopped_by_user", "Lauf auf Nutzerwunsch beendet"); break
+        if n in state["skip"]: continue
+        apply_drop(); cv_model(n, f"cv_{n}")
+    if not state["stop"]:   # Feedback, das während des letzten Modells kam, noch berücksichtigen
+        apply_feedback(mon, mon.poll_feedback(), state); apply_drop()
+        for n in [n for n in oof if n in state["skip"]]: oof.pop(n); oof_drop.pop(n)
+        # Modelle, die vor einem "Spalte weglassen" bewertet wurden, mit derselben Spaltenmenge neu bewerten:
+        # sonst vergleicht die Auswahl unterschiedliche Merkmale und der gemeldete Score passt nicht zum Endmodell.
+        for n in [n for n in oof if oof_drop[n] != frozenset(state["drop"])]: cv_model(n, f"cv_{n}_ohne_{'+'.join(sorted(state['drop']))}")
     if not oof: return mon.finish({"models": [], "note": "keine Modelle gelaufen"})
     # Auswahl: bestes Einzelmodell oder Blend (nach Macro-F1)
     cands = dict(oof)
@@ -122,7 +135,8 @@ def run(cfg, mon=None):
             if idc: out.insert(0, idc, te[idc].values)
             pred_path = mon.dir / "predictions.csv"; out.to_csv(pred_path, index=False)
     pickle.dump({"autofeat": af, "classes": classes, "cfg": cfg, "selected": best}, open(mon.dir / "pipeline_spec.pkl", "wb"))
-    return mon.finish({"predictions": str(pred_path) if pred_path else None, "models": list(oof), "selected": best, "candidate_scores": scores})
+    return mon.finish({"predictions": str(pred_path) if pred_path else None, "models": list(oof), "selected": best, "candidate_scores": scores,
+                       "cv_effective": getattr(mon, "cv_effective", cfg["cv"]), "dropped_features": sorted(state["drop"])})
 
 if __name__ == "__main__":
     s = run(json.load(open(sys.argv[1]))); print(s["metrics"]["cv"], s["total_runtime_s"], "s")

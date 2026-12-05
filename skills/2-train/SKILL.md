@@ -28,7 +28,10 @@ description: Schritt 2 von 3 des Plugins agentic-automl. Startet das Training im
    | „Stopp“ / „abbrechen“ | `cd "PROJEKT" && automl feedback --stop` |
    | sonstige Beobachtung | `cd "PROJEKT" && automl feedback "Text"` |
 
-   Feedback wirkt ab dem nächsten Modell. Jede Rückmeldung zählt als menschlicher Eingriff (Kennzahl Autonomie).
+   Feedback wirkt ab dem nächsten Modell. Wird eine Spalte weggelassen, bewertet der Lauf schon fertige Modelle am Ende automatisch ohne sie neu, damit alle Zahlen zum gelieferten Modell passen (kostet etwas Zeit). Jede Rückmeldung zählt als menschlicher Eingriff (Kennzahl Autonomie).
+   - `Kein aktiver Lauf` direkt nach dem Start: der Lauf wird noch angelegt, ein paar Sekunden warten und erneut senden.
+   - `Kein aktiver Lauf: … ist fertig`: der Lauf ist schon vorbei. Dem Nutzer anbieten, die Änderung für einen neuen Lauf zu übernehmen (Spalte in `id_cols` der `automl.config.json` eintragen, dann neu starten).
+   - Status `[abgebrochen]`: der Prozess läuft nicht mehr. Dem Nutzer sagen und anbieten, neu zu starten.
 6. **Warnungen in einfachen Worten erklären** und eine passende Rückfrage stellen:
    - `id_like_feature`: eine Spalte ist fast eindeutig, vielleicht eine ID. Fragen, ob sie weg soll.
    - `leakage_suspect`: Score über 0,98, verdächtig gut. Fragen, ob eine Spalte die Antwort verrät.
