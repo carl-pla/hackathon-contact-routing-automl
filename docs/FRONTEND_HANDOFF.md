@@ -14,6 +14,9 @@ uvicorn api.main:app --reload --port 8000
 - CORS ist aktuell für alle Origins offen (nur Entwicklung). Vor einem Deployment in `api/main.py` auf die Lovable-Domain einschränken.
 - Lovable läuft im Browser und erreicht `localhost` nur auf deinem eigenen Rechner. Für eine geteilte Demo das Backend per Tunnel (z. B. `cloudflared`/`ngrok`) oder auf einem Host bereitstellen und die Base-URL in Lovable als Variable setzen.
 
+## Authentifizierung
+Wenn das Backend mit `API_KEY` gestartet wurde, senden alle Aufrufe außer `/health` den Header `X-API-Key`. In Lovable als Secret/Umgebungsvariable hinterlegen, nicht im Code. Fehlt er, antwortet die API mit 401.
+
 ## Endpunkte
 | Methode | Pfad | Zweck |
 |---|---|---|
