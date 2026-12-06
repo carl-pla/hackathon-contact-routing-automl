@@ -12,6 +12,6 @@ cache/
 ui_export/
 demo_data/
 runs/CURRENT
-# neue Vorhersagen nicht veröffentlichen (Repo ist öffentlich); bestehende bleiben versioniert
+# Vorhersagen und Modelle nie veröffentlichen (Repo ist öffentlich)
 runs/**/predictions.csv
 run_final.sh
