@@ -4,5 +4,5 @@
   "description": "1 Plugin, 2 Wege, 3 Skills: AutoML für tabulare Klassifikation. Schritt 1 einrichten, Schritt 2 trainieren, Schritt 3 auswerten. Deterministischer Kern ohne LLM-Kosten.",
   "author": {"name": "carl-pla"},
   "repository": "https://github.com/carl-pla/hackathon-contact-routing-automl",
-  "keywords": ["automl", "tabular", "lightgbm", "xgboost", "agent", "mlops"]
+  "keywords": ["automl", "tabular", "classification", "machine-learning", "lightgbm", "xgboost", "optuna", "mlflow", "agent", "mlops"]
 }

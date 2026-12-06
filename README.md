@@ -1,5 +1,11 @@
 # agentic-automl
 
+![Claude Code Plugin](https://img.shields.io/badge/Claude_Code-Plugin-D97757)
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![LightGBM](https://img.shields.io/badge/LightGBM-✓-2E8B57)
+![XGBoost](https://img.shields.io/badge/XGBoost-✓-1F6FEB)
+![Macro-F1](https://img.shields.io/badge/Macro--F1_Case_3-0.940-success)
+
 **1 Plugin, 2 Wege, 3 Skills.** AutoML für Tabellen: CSV rein, trainiertes Modell und Vorhersagen raus. Ohne Programmieren, auf dem eigenen Laptop, ohne LLM-Kosten im Kern.
 
 Entstanden für den Capgemini-Hackathon Case 3 (*Retail Replenishment Contact Routing*, 16 Klassen, stark unbalanciert), aber für jede CSV mit einer Zielspalte gebaut.
